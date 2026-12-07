@@ -1,7 +1,10 @@
 param([switch]$Live, [switch]$OpenBrowser, [string]$Analyze, [string]$Mode = 'tire', [string]$TrunkPhotos, [string]$Report)
 $ErrorActionPreference = 'Stop'
+$venvPython = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
 $python = Get-Command python -ErrorAction SilentlyContinue
-if (-not $python -or $python.Source -like '*\Microsoft\WindowsApps\*') {
+if (Test-Path -LiteralPath $venvPython -PathType Leaf) {
+    $pythonPath = $venvPython
+} elseif (-not $python -or $python.Source -like '*\Microsoft\WindowsApps\*') {
     $bundled = 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt/dependencies/python/python.exe'
     if (Test-Path -LiteralPath $bundled -PathType Leaf) {
         $pythonPath = $bundled

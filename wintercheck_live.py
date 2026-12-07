@@ -22,7 +22,7 @@ for folder in (".plate-deps", ".live-deps"):
 import cv2
 from flask import Flask, abort, jsonify, request, send_file
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 
 import app as inspection
 from plate_detection import active_plate_settings
@@ -122,15 +122,10 @@ def available():
 def sample():
     mode = get_mode()
     if mode == "tire":
-        from zipfile import ZipFile
-
-        with ZipFile(inspection.TIRE_ARCHIVE) as archive:
-            raw = archive.read(inspection.TEST[0])
-        output = BytesIO()
-        with Image.open(BytesIO(raw)) as photo:
-            ImageOps.exif_transpose(photo).convert("RGB").save(output, format="JPEG")
-        output.seek(0)
-        return send_file(output, mimetype="image/jpeg")
+        raw = inspection.tire_sample()
+        if raw is None:
+            return jsonify(error="الصورة التجريبية غير متاحة."), 503
+        return send_file(BytesIO(raw), mimetype="image/jpeg")
     path = active_plate_settings()[1] if mode == "plate" else ROOT / "model" / f"{mode}_sample.jpg"
     if mode == "triangle" and inspection.triangle_ready() and inspection.TRIANGLE_SAMPLE.is_file():
         path = inspection.TRIANGLE_SAMPLE

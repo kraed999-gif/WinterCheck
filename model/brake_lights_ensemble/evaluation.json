@@ -1,0 +1,132 @@
+{
+  "settings": {
+    "scale": [
+      0.4144295468624442,
+      0.5087890008267235,
+      0.920564845722623
+    ],
+    "threshold": 0.15000000000000013
+  },
+  "metrics": {
+    "val": {
+      "images": 120,
+      "classified": 120,
+      "accuracy": 0.825,
+      "balanced_accuracy": 0.825,
+      "recall_off": 0.9333333333333333,
+      "recall_on": 0.7166666666666667,
+      "confusion_off_on_abstain": [
+        [
+          56,
+          4,
+          0
+        ],
+        [
+          17,
+          43,
+          0
+        ]
+      ]
+    },
+    "test": {
+      "images": 235,
+      "classified": 222,
+      "accuracy": 0.6595744680851063,
+      "balanced_accuracy": 0.6601709649376992,
+      "recall_off": 0.6134453781512605,
+      "recall_on": 0.7068965517241379,
+      "confusion_off_on_abstain": [
+        [
+          73,
+          38,
+          8
+        ],
+        [
+          29,
+          82,
+          5
+        ]
+      ]
+    },
+    "fresh": {
+      "images": 62,
+      "classified": 62,
+      "accuracy": 0.6935483870967742,
+      "balanced_accuracy": 0.6927083333333333,
+      "recall_off": 0.71875,
+      "recall_on": 0.6666666666666666,
+      "confusion_off_on_abstain": [
+        [
+          23,
+          9,
+          0
+        ],
+        [
+          10,
+          20,
+          0
+        ]
+      ]
+    },
+    "aalto_test": {
+      "images": 152,
+      "classified": 152,
+      "accuracy": 0.743421052631579,
+      "balanced_accuracy": 0.743421052631579,
+      "recall_off": 0.8552631578947368,
+      "recall_on": 0.631578947368421,
+      "confusion_off_on_abstain": [
+        [
+          65,
+          11,
+          0
+        ],
+        [
+          28,
+          48,
+          0
+        ]
+      ]
+    },
+    "aalto_march_extra": {
+      "images": 393,
+      "classified": 393,
+      "accuracy": 0.8524173027989822,
+      "balanced_accuracy": 0.8615812178529949,
+      "recall_off": 0.8979591836734694,
+      "recall_on": 0.8252032520325203,
+      "confusion_off_on_abstain": [
+        [
+          132,
+          15,
+          0
+        ],
+        [
+          43,
+          203,
+          0
+        ]
+      ]
+    },
+    "aalto_march_combined": {
+      "images": 545,
+      "classified": 545,
+      "accuracy": 0.8220183486238533,
+      "balanced_accuracy": 0.8314555886694706,
+      "recall_off": 0.8834080717488789,
+      "recall_on": 0.7795031055900621,
+      "confusion_off_on_abstain": [
+        [
+          197,
+          26,
+          0
+        ],
+        [
+          71,
+          251,
+          0
+        ]
+      ]
+    }
+  }
+}

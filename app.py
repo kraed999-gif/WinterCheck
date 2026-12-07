@@ -19,7 +19,6 @@ from triangle_detection import CHECKPOINT as TRIANGLE_CHECKPOINT, METRICS as TRI
 from triangle_detection import SAMPLE as TRIANGLE_SAMPLE, predict_triangle
 
 MODEL = dict(np.load(ROOT / "model/tire.npz", allow_pickle=False))
-TEST = json.loads((ROOT / "model/split.json").read_text(encoding="utf-8"))["test"]
 MAX_UPLOAD = 8 * 1024 * 1024
 EQUIPMENT_MODES = ("triangle",)
 DETECTORS = {"extinguisher": predict_extinguisher, "triangle": predict_triangle, "plate": predict_plate}
@@ -30,6 +29,22 @@ for kind in EQUIPMENT_MODES:
     if path.is_file():
         with np.load(path, allow_pickle=False) as model:
             EQUIPMENT[kind] = (model["weights"], model["bias"])
+
+
+def tire_sample():
+    sample = ROOT / "model/tire_sample.jpg"
+    if sample.is_file():
+        return sample.read_bytes()
+    split = ROOT / "model/split.json"
+    if not TIRE_ARCHIVE.is_file() or not split.is_file():
+        return None
+    test = json.loads(split.read_text(encoding="utf-8"))["test"]
+    with ZipFile(TIRE_ARCHIVE) as archive:
+        raw = archive.read(test[0])
+    output = BytesIO()
+    with Image.open(BytesIO(raw)) as image:
+        ImageOps.exif_transpose(image).convert("RGB").save(output, format="JPEG")
+    return output.getvalue()
 
 
 def inspection_mode(request):
@@ -117,13 +132,11 @@ class InspectionHandler(BaseHTTPRequestHandler):
                     return
                 self.respond(200, sample.read_bytes(), "image/jpeg")
                 return
-            else:
-                with ZipFile(TIRE_ARCHIVE) as archive:
-                    raw = archive.read(TEST[0])
-            output = BytesIO()
-            with Image.open(BytesIO(raw)) as image:
-                ImageOps.exif_transpose(image).convert("RGB").save(output, format="JPEG")
-            self.respond(200, output.getvalue(), "image/jpeg")
+            raw = tire_sample()
+            if raw is None:
+                self.respond(503, {"error": "صورة الاختبار للإطار غير متاحة."})
+                return
+            self.respond(200, raw, "image/jpeg")
         else:
             self.respond(404, {"error": "المسار غير موجود"})
 

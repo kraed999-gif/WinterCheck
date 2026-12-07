@@ -25,7 +25,7 @@ def active_plate_settings():
         settings = json.loads(JORDAN_REPORT.read_text(encoding="utf-8"))
         checkpoint = JORDAN_RUN / settings["checkpoint"]
         sample = JORDAN_RUN / "sample.jpg"
-        if checkpoint.is_file() and sample.is_file():
+        if checkpoint.is_file():
             return checkpoint, sample, settings["image_size"], settings["threshold"]
     return CHECKPOINT, SAMPLE, IMAGE_SIZE, 0.25
 

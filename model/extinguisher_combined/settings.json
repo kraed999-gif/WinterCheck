@@ -1,0 +1,6 @@
+{
+  "checkpoint": "model/scientific_v2/extinguisher/training/weights/best.pt",
+  "image_size": 576,
+  "threshold": 0.5,
+  "layout": "vertical"
+}
