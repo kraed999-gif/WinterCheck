@@ -1,0 +1,32 @@
+{
+  "threshold": 0.45,
+  "validation": {
+    "positive_images": 146,
+    "localized_at_iou_50": 96,
+    "negative_images": 50,
+    "false_alarms": 1
+  },
+  "test": {
+    "positive_images": 90,
+    "localized_at_iou_50": 50,
+    "negative_images": 60,
+    "false_alarms": 3
+  },
+  "external_vehicle_review": {
+    "open_trunk": {
+      "negative_images": 4,
+      "false_alarms": 0
+    },
+    "cabin": {
+      "negative_images": 12,
+      "false_alarms": 0
+    }
+  },
+  "vehicle_review_used_to_diagnose_full_frame_predictions": true,
+  "maximum_box_frame_fraction": 0.8,
+  "matched_legacy_negative_sample": {
+    "negative_images": 12,
+    "previous_false_alarms": 8,
+    "current_false_alarms": 1
+  }
+}

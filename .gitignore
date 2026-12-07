@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.db
+*.log
+__pycache__/
+*.pyc
+.venv/
+.live-deps/
+.plate-deps/
+/data/*
+!/data/README.md
+*.zip
+*.lnk

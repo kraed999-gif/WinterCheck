@@ -1,0 +1,27 @@
+{
+  "checkpoint": "model/scientific_v2/plate/training/weights/best.pt",
+  "image_size": 448,
+  "threshold": 0.05,
+  "validation": {
+    "positive_images": 60,
+    "localized_at_iou_50": 42,
+    "negative_images": 0,
+    "false_alarms": 0
+  },
+  "test": {
+    "positive_images": 30,
+    "localized_at_iou_50": 24,
+    "negative_images": 0,
+    "false_alarms": 0,
+    "localized_fraction": 0.8,
+    "localized_wilson_95_image_level": [
+      0.6269430358685228,
+      0.9049489282270994
+    ],
+    "false_alarm_fraction": null,
+    "false_alarm_wilson_95_image_level": null
+  },
+  "scope": "One image-level top box, IoU >= 0.50. Frame correlations not reflected in intervals.",
+  "target_point_estimate_met": false,
+  "target_with_negative_check": false
+}

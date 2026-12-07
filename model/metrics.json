@@ -1,0 +1,22 @@
+{
+  "classes": [
+    "BadTireTread",
+    "GoodTireTread"
+  ],
+  "training": 285,
+  "testing": 71,
+  "skipped": 0,
+  "conflicting_duplicate_groups": 5,
+  "confusion_matrix_actual_by_predicted": [
+    [
+      14,
+      11
+    ],
+    [
+      17,
+      29
+    ]
+  ],
+  "accuracy": 0.6056338028169014,
+  "balanced_accuracy": 0.5952173913043479
+}

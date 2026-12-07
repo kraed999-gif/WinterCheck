@@ -1,0 +1,30 @@
+{
+  "checkpoint": "model/scientific_v2/triangle/training/weights/best.pt",
+  "image_size": 448,
+  "threshold": 0.45,
+  "validation": {
+    "positive_images": 50,
+    "localized_at_iou_50": 36,
+    "negative_images": 27,
+    "false_alarms": 2
+  },
+  "test": {
+    "positive_images": 50,
+    "localized_at_iou_50": 30,
+    "negative_images": 13,
+    "false_alarms": 5,
+    "localized_fraction": 0.6,
+    "localized_wilson_95_image_level": [
+      0.4618143774758974,
+      0.7239161026974317
+    ],
+    "false_alarm_fraction": 0.38461538461538464,
+    "false_alarm_wilson_95_image_level": [
+      0.1770970779776296,
+      0.644771084873337
+    ]
+  },
+  "scope": "One image-level top box, IoU >= 0.50. Frame correlations not reflected in intervals.",
+  "target_point_estimate_met": false,
+  "target_with_negative_check": false
+}

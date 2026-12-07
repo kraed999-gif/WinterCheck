@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محطة فحص الشتاء</title>
+<style>
+@font-face{font-family:Noto Sans Arabic;src:url('/assets/NotoSansArabic.ttf') format('truetype');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#172e32;--muted:#526568;--line:#dae4e1;--base:#f1f5f3;--green:#126552;--deep:#142f30;--wash:#e8f4ee;--gold:#ffdc9c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:14px/1.85 "Noto Sans Arabic",system-ui,sans-serif}
+button,input,select{font:inherit}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.shell{width:min(1320px,100%);margin-inline:auto;padding-inline:clamp(16px,3.6vw,52px)}
+.topbar{background:#132c2d;color:#fff;border-bottom:1px solid #365452}
+.bar-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:750}
+.brand-mark{width:34px;height:34px;border:1px solid #679185;background:#244742;border-radius:9px;display:grid;place-items:center;color:#a7e6cc;font-size:17px;line-height:1}
+.prototype{font-size:12px;color:#d3eadf;display:flex;align-items:center;gap:7px}
+.prototype::before{content:"";width:6px;height:6px;border-radius:50%;background:#8bd3b5}
+main.shell{padding-block:24px 28px}
+.hero{background:linear-gradient(112deg,#1b473e,#163333 62%);color:#fff;padding:21px 26px 23px;border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
+.hero .eyebrow{color:#a6d9c6;font-size:12px;font-weight:750;letter-spacing:.02em}
+.hero h1{font-size:clamp(25px,4.2vw,43px);line-height:1.45;letter-spacing:-.025em;margin:4px 0 5px}
+.hero p{color:#d6e9e2;font-size:14px}
+.hero-fact{border-inline-start:1px solid #5d8071;padding-inline-start:20px;color:#d6e9e2;font-size:12px}
+.hero-fact b{display:block;font-size:15px;color:#fff}
+.workspace{display:grid;grid-template-columns:minmax(156px,.78fr) minmax(0,2.2fr) minmax(205px,1.14fr);gap:14px;margin-top:14px;align-items:stretch}
+.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 10px #192f3008}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.card-title h2,.sidebar h2{font-size:16px;line-height:1.6;font-weight:800}
+.section-note,.meta{color:var(--muted);font-size:11px}
+.sidebar h2{margin-bottom:10px}
+.mode-list{display:grid;gap:5px}
+.mode-button{border:1px solid transparent;background:transparent;color:var(--ink);text-align:start;display:flex;align-items:center;gap:7px;justify-content:space-between;min-height:38px;padding:5px 8px;font-size:12px;width:100%}
+.mode-button[aria-pressed=true]{color:#0b5e4c;background:var(--wash);border-color:#cde4d8;font-weight:800}
+.mode-button[aria-pressed=true]::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.mode-tag{font-size:10px;color:#785216;background:#fff3d9;padding:0 5px;border-radius:4px;white-space:nowrap}
+.mode-button:hover{background:#f0f6f3}
+.photo{background:#f6f9f7;border:1px dashed #b3c8c0;border-radius:10px;height:clamp(228px,32vw,370px);display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--muted);padding:0}
+.photo[data-dragging="true"]{background:#e7f4ee;border:2px solid var(--green)}
+.photo:has(.preview-wrap:not([hidden])),.photo:has(video:not([hidden])){border-style:solid;background:#152c2e}
+.photo img,.photo video{display:block;max-width:100%;max-height:calc(clamp(228px,32vw,370px) - 2px);object-fit:contain}
+.placeholder{display:grid;justify-items:center;gap:5px;padding:12px}
+.placeholder strong{color:var(--ink);font-size:15px}
+.camera-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:11px;background:var(--wash);margin-bottom:3px}
+.camera-mark::after{content:"";width:20px;height:14px;border:2px solid #367862;border-radius:4px;background:radial-gradient(circle,#367862 0 3px,transparent 3.5px)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.input-actions{display:contents}
+button,.choose{cursor:pointer;border:1px solid transparent;border-radius:7px;padding:6px 11px;color:#155847;background:#ebf4ef;font-weight:740;line-height:1.75}
+button.primary,.choose.primary{background:var(--green);color:#fff}
+button.secondary{color:var(--ink);background:white;border-color:var(--line)}
+button:disabled,.choose:has(input:disabled){opacity:.55;cursor:default}
+button:focus-visible,.choose:focus-within{outline:2px solid #1b816a;outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.preview-wrap{position:relative;line-height:0;max-width:100%;display:inline-block;direction:ltr}
+.bounds-layer,.bounds{position:absolute;pointer-events:none}
+.bounds-layer{inset:0}.bounds{border:2px solid var(--box-color,#ad6420)}
+.bounds[data-label="extinguisher"]{--box-color:#b83033}
+.bounds[data-label="triangle"]{--box-color:#2854a2}
+.bounds[data-label="plate"]{--box-color:#14745c}
+.bounds[data-label="brake_vehicle"]{--box-color:#805522}
+.bounds span{position:absolute;top:0;left:0;background:var(--box-color);color:#fff;font:700 10px/1.6 "Noto Sans Arabic",system-ui,sans-serif;padding:1px 4px;white-space:nowrap}
+.status{border-radius:9px;background:#f0f5f2;color:var(--ink);font-weight:780;padding:11px;min-height:47px;display:flex;align-items:center;gap:7px;line-height:1.65}
+.status::before{content:"";background:#598276;width:7px;height:7px;border-radius:50%;flex:none}
+.status[data-warning=true]{background:#fff3d9;color:#744b10}
+.status[data-warning=true]::before{background:#b67b29}
+.feedback{margin-top:8px;color:#744b10;background:#fff3d9;border-radius:7px;padding:6px 9px;font-size:12px}
+.step-hint{margin-top:7px;color:var(--muted);font-size:12px}
+#result-heading:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+@media(pointer:coarse){button,.choose,.mode-button{min-height:44px}}
+.result-detail{padding:12px 0 4px;color:var(--muted);font-size:12px}
+.result-detail ul{list-style:none;margin:0;padding:0}
+.result-detail li{display:flex;justify-content:space-between;gap:7px;padding:5px 0;border-bottom:1px solid var(--line)}
+.metrics{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.metrics strong{display:block;color:var(--ink);font-size:12px}
+.metrics p{margin-top:4px}
+.history{margin-top:14px}
+.empty-history{color:var(--muted);font-size:12px;background:#f7f9f8;border-radius:7px;padding:9px 12px}
+.log{max-height:325px;overflow:auto}
+.record{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.record:first-child{border-top:0}
+.record strong{font-size:13px;overflow-wrap:anywhere}
+.record-confidence,time,.record-mode{color:var(--muted);font-size:11px}
+.record-confidence{color:var(--green)}
+.foot{margin-top:11px;color:var(--muted);font-size:11px}
+@media(max-width:945px){.workspace{grid-template-columns:minmax(132px,.74fr) minmax(0,1.75fr) minmax(172px,1fr);gap:10px}.card{padding:12px}.mode-button{padding-inline:4px}.hero{padding-inline:18px}}
+@media(max-width:760px){.workspace{grid-template-columns:minmax(0,1.4fr) minmax(180px,1fr)}.sidebar{grid-column:1/-1}.mode-list{grid-template-columns:repeat(3,minmax(0,1fr))}.mode-button{padding-inline:8px}.hero-fact{display:none}}
+@media(max-width:515px){.hero{grid-template-columns:1fr}main.shell{padding-block-start:14px}.workspace{grid-template-columns:1fr}.mode-list{grid-template-columns:repeat(2,minmax(0,1fr))}.history{margin-top:10px}}
+
+.report-toggle{background:#254944;color:#ecf7f1;border-color:#52766b}
+.report-card{margin-top:14px}
+.report-card summary{cursor:pointer;font-size:16px;font-weight:800}
+.report-card summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.report-intro{margin:8px 0;color:var(--muted);font-size:12px}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px}
+.report-field{display:grid;gap:4px;font-size:13px;font-weight:700}
+.report-field input,.report-field textarea{font:inherit;font-weight:450;width:100%;min-width:0;border:1px solid #a9bbb5;border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink)}
+.report-field input:focus-visible,.report-field textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.report-field textarea{resize:vertical;min-height:72px}
+.report-wide{grid-column:1/-1}
+.report-results{margin-top:10px}
+.report-results ul{list-style:none;margin:5px 0;padding:0}
+.report-results li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:5px 0}
+.report-notice{color:var(--green);font-size:12px;margin-top:6px}
+.document{background:#fff;border:1px solid var(--line);border-radius:10px;color:#172e32;padding:clamp(14px,3.5vw,34px);margin-top:14px}
+.document h2{font-size:21px;margin-bottom:5px}
+.document h3{font-size:15px;margin:15px 0 6px}
+.document dl{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:5px 12px;margin:10px 0}
+.document dt{font-weight:750}.document dd{margin:0;overflow-wrap:anywhere}
+.document table{width:100%;border-collapse:collapse;table-layout:fixed}
+.document th,.document td{border:1px solid #a9bbb5;text-align:start;padding:5px;vertical-align:top;overflow-wrap:anywhere}
+.document th:first-child,.document th:last-child{width:25%}
+.document-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.document .fine-print{margin-top:13px;font-size:12px;color:var(--muted)}
+.document .signature{margin-top:24px}
+@media(max-width:515px){.report-grid{grid-template-columns:1fr}.bar-inner{flex-wrap:wrap}.document table{font-size:11px}}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff;color:#000;font-size:11pt}
+  body:has(#report-document:not([hidden])) > :not(#report-document){display:none!important}
+  #report-document{display:block;margin:0;border:0;padding:0}
+  .document h2,.document h3{break-after:avoid}
+  .document thead{display:table-header-group}
+  .document tr{break-inside:avoid}
+  .no-print{display:none!important}
+}
+.camera-report{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:14px}
+.camera-report h3{margin:0;font-size:15px}
+.camera-report > button{margin-top:7px}
+#report-video{width:min(100%,550px);max-height:345px;display:block;background:#152c2e;border-radius:8px;margin-top:6px}
+#report-plate-preview{width:auto;max-width:100%;max-height:100px;justify-self:start;border-radius:4px}
+#report-capture-tip{color:var(--muted);font-size:13px}
+#open-dashboard[aria-current=page]{background:#e8f4ee;color:#142f30}.top-actions{display:flex;gap:7px;flex-wrap:wrap}
+.dashboard{margin-top:14px}
+.dash-hero{border-radius:16px;padding:clamp(18px,3vw,34px);background:linear-gradient(125deg,#102725,#1c463a);color:#fff;display:flex;align-items:end;justify-content:space-between;gap:16px}
+.dash-hero h1{font-size:clamp(26px,4vw,39px);line-height:1.45}
+.dash-hero p{color:#d1e8df;margin-top:6px}
+.dash-label{color:#a9d7c3;font-size:12px;font-weight:800}
+.dash-hero button{flex:none}
+.dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:12px}
+.dash-stat{border-top:3px solid #3a8b74}
+.dash-stat:nth-child(3){border-top-color:#b78036}
+.dash-stat-label{font-size:13px;color:var(--muted)}
+.dash-stat strong{display:block;color:var(--ink);font-size:31px;line-height:1.45}
+.dash-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dash-filter label{display:grid;gap:4px;font-size:12px;font-weight:750}
+.dash-filter label:first-child{flex:1 1 220px}
+.dash-filter input,.dash-filter select{min-height:38px;border-radius:8px;border:1px solid #a9bbb5;padding:4px 9px;background:#fff;color:var(--ink)}
+.dash-filter :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.dash-table{overflow-x:auto}
+.dash-table table{width:100%;border-collapse:collapse}
+.dash-table th,.dash-table td{text-align:start;padding:9px 8px;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+.dash-table th{font-size:12px;color:var(--muted);background:#f4f8f6}
+.dash-state{display:inline-block;border-radius:5px;background:var(--wash);color:#155847;padding:1px 7px;font-size:11px;font-weight:750}
+.dash-state[data-review=true]{color:#744b10;background:#fff3d9}
+.dash-dialog{width:min(620px,calc(100% - 24px));max-height:88vh;border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--ink)}
+.dash-dialog::backdrop{background:#142f30a3}
+.dash-dialog dt{font-weight:750}.dash-dialog dd{margin:0 0 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:570px){.dash-hero{display:grid}.dash-hero button{justify-self:start}.dash-stats{gap:5px}.dash-stat{padding:8px}.dash-stat strong{font-size:25px}.dash-filter>*{min-width:0}}
+
+:root{--ink:#172d34;--muted:#465e64;--line:#d0dfdc;--base:#eef4f3;--green:#0e624f;--wash:#e4f3ec}
+.bar-inner{min-height:72px}
+.brand-mark{background:#c6eee0;color:#143d34;border-color:transparent;width:38px;height:38px}
+.top-actions{gap:5px;justify-content:start}
+.top-actions button{border-color:transparent;background:transparent;min-height:42px;padding-inline:12px}
+.top-actions button:hover{background:#244a43}
+.top-actions button[aria-current=page]{background:#dff4ea;color:#153f36}
+button,.choose{min-height:42px;border-radius:8px}
+button:not(:disabled):hover,.choose:hover{filter:brightness(.96)}
+:where(button,input,textarea,select,summary):focus-visible{outline:3px solid #27846b;outline-offset:3px}
+.ui-icon{width:18px;height:18px;vertical-align:middle;flex:none}
+button>.ui-icon,.choose>.ui-icon{margin-inline-end:5px;vertical-align:-4px}
+.brand-mark>.ui-icon{width:23px;height:23px}
+.hero,.dash-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#204d42,#122f35 65%)}
+.hero::after,.dash-hero::after{content:"";position:absolute;width:260px;height:260px;inset:auto auto -170px 6%;border:1px solid #a9d7c34a;border-radius:50%;box-shadow:0 0 0 28px #a9d7c317,0 0 0 55px #a9d7c310;z-index:-1;pointer-events:none}
+.hero h1,.dash-hero h1{font-weight:800}
+.card{box-shadow:0 4px 18px #162e3410}
+.quick-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:13px 0 0;gap:7px}
+.quick-steps li{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--muted);font-size:12px}
+.quick-steps li[aria-current=step]{background:var(--wash);color:#104f40;border-color:#8fbfaf;font-weight:800}
+.quick-steps .ui-icon{width:16px;height:16px}
+.mode-button{justify-content:flex-start;min-height:42px}
+.mode-button[aria-pressed=true]::after{margin-inline-start:auto}
+.mode-button>.ui-icon{margin:0;color:#1c6e60}
+.mode-tag{margin-inline-start:auto}
+.section-note,.meta,.step-hint,.result-detail{font-size:12px}
+.result-detail:empty,.report-notice:empty{display:none}
+.status[data-state=success]{background:#e3f3eb;color:#105545}
+.status[data-state=error],.feedback{background:#fff0ee;color:#822e26}
+.status[data-state=error]::before{background:#a23d31}
+.status[data-state=loading]::before{width:13px;height:13px;border:2px solid #b2d6c9;border-top-color:#14725d;background:none;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.status[data-state=loading]::before{animation:none}}
+.report-page .report-card{padding:clamp(14px,3vw,30px)}
+.report-page .report-card summary{font-size:18px}
+.camera-report{background:#f6faf8}
+.report-field input,.dash-filter input,.dash-filter select{min-height:44px}
+.dash-stat-label{display:flex;align-items:center;gap:6px}
+.dash-stat button{display:block;width:100%;text-align:start;background:none;color:inherit;padding:0;border:0}
+.dash-stat:has(button[aria-pressed=true]){outline:2px solid #4d9984;outline-offset:-2px}
+.dash-table tbody tr:hover{background:#f4f8f6}
+.dash-filter .secondary{white-space:nowrap}
+@media(max-width:600px){
+  .topbar .bar-inner{padding-block:9px}
+  .top-actions{width:100%}
+  .top-actions button{flex:1;padding-inline:3px;font-size:12px}
+  .quick-steps li{gap:4px;padding:4px;font-size:11px}
+  .mode-button>.ui-icon{width:14px;height:14px}
+  .mode-button{gap:4px}
+  .mode-tag{display:none}
+  .dash-table{overflow:visible}
+  .dash-table table,.dash-table tbody,.dash-table tr,.dash-table td{display:block}
+  .dash-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .dash-table tr{border:1px solid var(--line);border-radius:8px;padding:4px 9px;margin-bottom:7px}
+  .dash-table td{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:normal;overflow-wrap:anywhere;padding:4px 0}
+  .dash-table td::before{content:attr(data-title);font-size:11px;color:var(--muted)}
+  .dash-table td:last-child{border:0}
+}
+@media print{.top-actions,.quick-steps{display:none!important}}
+
+.report-mock-link{display:inline-block;border:1px solid #8cbcb1;border-radius:8px;background:#e4f3ec;color:#153f36;padding:7px 11px;text-decoration:none;font-weight:800;width:fit-content}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell bar-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z M9 12l2 2 4-4"/></svg></span> محطة فحص الشتاء</div>
+    <nav class="top-actions" aria-label="التنقّل الرئيسي"><button type="button" class="report-toggle" id="open-inspection" aria-current="page"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-2h4l2 2h4v14H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>الفحص</button><button type="button" class="report-toggle" id="open-report"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg>تقرير المركبة</button><button type="button" class="report-toggle" id="open-dashboard"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>لوحة المتابعة</button></nav>
+  </div>
+</header>
+<main class="shell" id="inspection-page">
+  <section class="hero" aria-labelledby="heading">
+    <div>
+      <div class="eyebrow">الفحص البصري للمركبات</div>
+      <h1 id="heading" tabindex="-1">فحص نقشة الإطار</h1>
+      <p id="instructions">ارفع صورة مقرّبة لنقشة الإطار أو جرّب الصورة التجريبية.</p>
+    </div>
+    <div class="hero-fact"><b>محطة فحص محلية</b><span>تحليل الصور على الجهاز</span></div>
+  </section>
+  <ol class="quick-steps" aria-label="خطوات الفحص">
+    <li data-step="start" aria-current="step"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5h16v-5 M12 16V4 M8 8l4-4 4 4"/></svg>اختيار البند والصورة</li>
+    <li data-step="preview"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 12h8 M12 8v8"/></svg>معاينة وتحليل</li>
+    <li data-step="result"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>النتيجة</li>
+  </ol>
+  <div class="workspace">
+    <nav class="card sidebar" aria-labelledby="modes-heading">
+      <h2 id="modes-heading">بنود الفحص</h2>
+      <select id="mode" aria-label="بند الفحص" hidden>
+        <option value="tire">نقشة الإطار</option>
+        <option value="extinguisher">طفاية الحريق</option>
+        <option value="triangle">المثلث العاكس</option>
+        <option value="plate">لوحة السيارة</option>
+        <option value="brake">أضواء الفرامل</option>
+        <option value="all">كشف العناصر معًا</option>
+      </select>
+      <div class="mode-list">
+        <button class="mode-button" type="button" data-mode="tire" aria-pressed="true"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>نقشة الإطار</button>
+        <button class="mode-button" type="button" data-mode="extinguisher" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8V10a4 4 0 0 0-8 0z M12 6V3h5 M8 7 4 10 M10 14h4"/></svg>طفاية الحريق</button>
+        <button class="mode-button" type="button" data-mode="triangle" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2 20h20z M12 10v4 M12 17v.2"/></svg>المثلث العاكس</button>
+        <button class="mode-button" type="button" data-mode="plate" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3z M7 12h.2 M10 12h4 M17 12h.2"/></svg>لوحة السيارة</button>
+        <button class="mode-button" type="button" data-mode="brake" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v12H4z M15 8h5 M15 12h6 M15 16h5"/></svg>أضواء الفرامل <span class="mode-tag">تجريبي</span></button>
+        <button class="mode-button" type="button" data-mode="all" aria-pressed="false"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 12h8 M12 8v8"/></svg>كشف العناصر معًا</button>
+      </div>
+    </nav>
+    <section class="card photo-card" aria-labelledby="photo-heading">
+      <div class="card-title"><h2 id="photo-heading">صورة الفحص</h2><span class="meta" id="image-source">JPG أو PNG · حتى ٨ MB</span></div>
+      <div class="photo" id="photo-area">
+        <div class="placeholder" id="placeholder"><span class="camera-mark" aria-hidden="true"></span><strong>أضف صورة للفحص</strong><span class="section-note">من الجهاز أو الكاميرا</span></div>
+        <div class="preview-wrap" id="preview-wrap" hidden><img id="preview" alt="صورة الفحص المختارة"><div id="bounds" class="bounds-layer" hidden></div></div>
+      </div>
+      <div class="actions">
+        <div id="options" class="input-actions">
+          <label class="choose primary"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v5h16v-5 M12 16V4 M8 8l4-4 4 4"/></svg>رفع صورة<input id="upload" type="file" accept="image/*" aria-describedby="image-source upload-error"></label>
+          <button id="sample" class="secondary"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 12h8 M12 8v8"/></svg>صورة تجريبية</button>
+          <button id="camera" class="secondary">فتح الكاميرا</button>
+        </div>
+        <button id="run" class="primary" hidden disabled>تحليل الصورة</button>
+        <button id="change-image" class="secondary" hidden>تغيير الصورة</button>
+        <button id="restart" class="primary" hidden>بدء فحص جديد</button>
+        <button id="capture" hidden>التقاط صورة</button>
+      </div>
+      <p class="feedback" id="upload-error" role="alert" hidden></p>
+      <p class="step-hint" id="step-hint">اختار بند الفحص، وبعدها أضف صورة.</p>
+    </section>
+    <section class="card result-card" aria-labelledby="result-heading">
+      <div class="card-title"><h2 id="result-heading" tabindex="-1">نتيجة الفحص</h2></div>
+      <div class="status" id="status" role="status">بانتظار الصورة</div>
+      <div class="result-detail" id="result-detail"></div>
+      <button class="secondary" id="add-to-report" type="button" hidden>إرفاق هذه النتيجة بالتقرير</button>
+      <p class="report-notice" id="attach-notice" role="status"></p>
+      <div class="metrics" id="brake-metrics" hidden>
+        <strong>تقييم أضواء الفرامل</strong>
+        <p>صور الطريق الكاملة ﹙٢٣٥ صورة﹚ <b>٦٦٫٠٪</b></p>
+        <p>صور خلف السيارة المقصوصة ﹙٥٤٥ صورة﹚ <b>٨٢٫٢٪</b></p>
+        <p>تجربة لتصنيف حالة الضوء. صلاحية المصابيح تتطلب فحصًا مباشرًا.</p>
+      </div>
+    </section>
+  </div>
+  <section class="card history" aria-labelledby="history-heading">
+    <div class="card-title"><h2 id="history-heading">سجل الفحوصات</h2><span class="meta">محفوظ على هذا الجهاز</span></div>
+    <div id="history" class="log"></div>
+  </section>
+
+  <p class="foot">نتائج المحطة تجريبية. قرار صلاحية المركبة يعتمد على الفحص المباشر.</p>
+</main>
+<main class="shell report-page" id="report-page" hidden>
+  <section class="hero" aria-labelledby="report-page-heading"><div><h1 id="report-page-heading" tabindex="-1">تقرير المركبة</h1><p>اجمع نتائج الفحص للمركبة نفسها، ثم راجع التقرير وسجّله للمتابعة.</p></div><a class="report-mock-link" href="/wintercheck-report.html">نموذج WinterCheck التفاعلي</a></section>
+<details class="card report-card" id="vehicle-report">
+  <summary id="report-heading">تقرير المركبة للجهة الأمنية</summary>
+  <p class="report-intro">ابدأ التصوير لتعبئة النتائج، أو أرفق نتائج الفحص من المحطة. راجع بيانات المركبة قبل التسجيل.</p>
+  <section class="camera-report" aria-labelledby="camera-report-heading">
+    <h3 id="camera-report-heading">تقرير تلقائي من الكاميرا</h3>
+    <p class="section-note">صوّر نفس المركبة من ثلاث زوايا لتعبئة نتائجها مباشرة.</p>
+    <button type="button" class="primary" id="start-camera-report"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-2h4l2 2h4v14H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>بدء تصوير المركبة</button>
+    <div id="report-capture-panel" hidden>
+      <strong id="report-capture-step" tabindex="-1"></strong>
+      <p id="report-capture-tip"></p>
+      <video id="report-video" autoplay muted playsinline hidden aria-label="معاينة كاميرا تقرير المركبة"></video>
+      <div class="actions">
+        <button type="button" class="primary" id="report-take-photo" disabled>التقاط وتحليل</button>
+        <label class="choose">اختيار صورة للزاوية<input id="report-upload" type="file" accept="image/*"></label>
+        <button type="button" class="secondary" id="report-skip">تخطّي هذه الزاوية</button>
+        <button type="button" class="secondary" id="report-finish">إنهاء التصوير</button>
+      </div>
+      <p class="report-notice" id="report-camera-status" role="status"></p>
+    </div>
+  </section>
+  <form id="report-form">
+    <div class="report-grid">
+      <label class="report-field">رقم لوحة المركبة <span class="meta">مطلوب · كما يظهر على اللوحة</span><input name="plate" required maxlength="24" dir="auto"><img id="report-plate-preview" alt="قصّة موضع اللوحة من صورة خلف المركبة" hidden></label>
+      <label class="report-field">الجهة المستلمة <span class="meta">مطلوب</span><input name="recipient" required maxlength="100" value="الجهة الأمنية المختصة"></label>
+      <label class="report-field">نوع المركبة وطرازها<input name="vehicle" maxlength="100" dir="auto"></label>
+      <label class="report-field">لون المركبة<input name="color" maxlength="40" dir="auto"></label>
+      <label class="report-field">اسم المفتّش أو رقمه الوظيفي<input name="inspector" maxlength="80" dir="auto"></label>
+      <label class="report-field">موقع الفحص<input name="location" maxlength="100" dir="auto"></label>
+      <label class="report-field report-wide">ملاحظات المفتّش<textarea name="notes" maxlength="1200" dir="auto" placeholder="سجّل ما لاحظته أثناء الفحص اليدوي، إن وجد."></textarea></label>
+    </div>
+    <div class="report-results">
+      <strong>النتائج المرفقة</strong>
+      <p id="attached-empty" class="section-note">ما في نتائج مرفقة بعد. يمكنك إعداد التقرير بالملاحظات اليدوية.</p>
+      <ul id="attached-results"></ul>
+    </div>
+    <div class="actions"><button class="primary" type="submit">معاينة التقرير</button><button class="secondary" id="clear-report" type="button">مسح المسودة</button></div>
+    <p class="report-notice" id="report-notice" role="status"></p>
+  </form>
+</details>
+</main>
+<main class="shell dashboard" id="dashboard" hidden>
+  <section class="dash-hero" aria-labelledby="dash-heading">
+    <div><span class="dash-label">محطة فحص الشتاء</span><h1 id="dash-heading" tabindex="-1">لوحة متابعة تقارير المركبات</h1><p>راجع التقارير المسجّلة وحالة متابعتها من مكان واحد.</p></div>
+    <div class="actions"><a class="report-mock-link" href="/wintercheck-dashboard.html">لوحة WinterCheck الذكية</a><button type="button" class="secondary" id="back-to-inspection">العودة إلى محطة الفحص</button></div>
+  </section>
+  <div class="dash-stats">
+    <section class="card dash-stat"><button type="button" data-dash-filter="" aria-pressed="false"><span class="dash-stat-label"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg>إجمالي التقارير</span><strong id="dash-total">٠</strong></button></section>
+    <section class="card dash-stat"><button type="button" data-dash-filter="reviewed" aria-pressed="false"><span class="dash-stat-label"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>تمت مراجعتها</span><strong id="dash-reviewed">٠</strong></button></section>
+    <section class="card dash-stat"><button type="button" data-dash-filter="pending" aria-pressed="false"><span class="dash-stat-label"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2"/></svg>بانتظار المراجعة</span><strong id="dash-pending">٠</strong></button></section>
+  </div>
+  <section class="card" aria-labelledby="dash-reports">
+    <div class="card-title"><h2 id="dash-reports">سجل التقارير</h2><span class="meta">محفوظ محليًا في هذا المتصفح</span></div>
+    <div class="dash-filter">
+      <label>بحث برقم اللوحة أو رقم التقرير<input type="search" id="dash-search" dir="auto"></label>
+      <label>حالة المتابعة<select id="dash-filter"><option value="">كل الحالات</option><option value="pending">بانتظار المراجعة</option><option value="reviewed">تمت المراجعة</option></select></label>
+      <button class="secondary" type="button" id="dash-clear">مسح الفلاتر</button>
+    </div>
+    <p class="empty-history" id="dash-empty"></p>
+    <div class="dash-table" id="dash-table" role="region" aria-label="جدول التقارير" tabindex="0">
+      <table><thead><tr><th scope="col">رقم التقرير</th><th scope="col">لوحة المركبة</th><th scope="col">تاريخ التسجيل</th><th scope="col">حالة المتابعة</th><th scope="col">التفاصيل</th></tr></thead><tbody id="dash-rows"></tbody></table>
+    </div>
+    <p class="report-notice" id="dash-notice" role="status"></p>
+  </section>
+</main>
+<dialog class="dash-dialog" id="dash-dialog" aria-labelledby="dash-detail-title">
+  <form method="dialog" class="card-title"><h2 id="dash-detail-title">تفاصيل التقرير</h2><button class="secondary">إغلاق</button></form>
+  <dl id="dash-detail"></dl>
+  <div class="actions"><button type="button" class="primary" id="dash-change-status"></button></div>
+</dialog>
+<section class="shell document" id="report-document" aria-labelledby="document-heading" hidden>
+  <p>محطة فحص الشتاء · مشروع التخرّج</p>
+  <h2 id="document-heading" tabindex="-1">تقرير الفحص التجريبي للمركبة</h2>
+  <dl id="report-facts"></dl>
+  <h3>نتائج التحليل الآلي</h3>
+  <p id="document-empty">لم تُرفق نتائج تحليل آلي.</p>
+  <table id="document-results">
+    <thead><tr><th scope="col">بند الفحص</th><th scope="col">النتيجة</th><th scope="col">وقت الفحص</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h3>ملاحظات المفتّش</h3>
+  <p id="document-notes" class="document-note"></p>
+  <p class="fine-print">نتائج التحليل الآلي تجريبية وتحتاج مراجعة المفتّش. قرار صلاحية المركبة يعتمد على الفحص المباشر.</p>
+  <p class="signature">توقيع المفتّش ____________________</p>
+  <div class="actions no-print"><button type="button" class="primary" id="print-report">طباعة / حفظ PDF</button><button type="button" class="secondary" id="edit-report">تعديل التقرير</button><button type="button" class="secondary" id="save-to-dashboard"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>تسجيل في لوحة المتابعة</button></div>
+  <p class="report-notice no-print" id="report-save-state" role="status"></p>
+</section>
+
+<script>
+const upload = document.getElementById('upload');
+const sample = document.getElementById('sample');
+const mode = document.getElementById('mode');
+const bounds = document.getElementById('bounds');
+const previewWrap = document.getElementById('preview-wrap');
+const run = document.getElementById('run');
+const restart = document.getElementById('restart');
+const options = document.getElementById('options');
+const switchImage = document.getElementById('change-image');
+const resultDetail = document.getElementById('result-detail');
+const imageSource = document.getElementById('image-source');
+const photoArea = document.getElementById('photo-area');
+const uploadError = document.getElementById('upload-error');
+const stepHint = document.getElementById('step-hint');
+const resultHeading = document.getElementById('result-heading');
+const imageLimit = 8 * 1024 * 1024;
+const modeButtons = [...document.querySelectorAll('.mode-button')];
+const modeNames = Object.fromEntries([...mode.options].map(item => [item.value, item.textContent]));
+const camera = document.getElementById('camera');
+const capture = document.getElementById('capture');
+const preview = document.getElementById('preview');
+const video = document.createElement('video');
+video.hidden = true;
+video.muted = true;
+video.playsInline = true;
+previewWrap.after(video);
+const status = document.getElementById('status');
+const historyView = document.getElementById('history');
+const labels = {good:'النقشة تبدو بحالة جيدة',bad:'النقشة قد تكون متآكلة',review:'الصورة تحتاج مراجعة',
+  extinguisher:'تم رصد طفاية حريق',extinguisher_review:'ما تم رصد طفاية بوضوح في الصورة',
+  triangle:'تم رصد المثلث العاكس',triangle_review:'ما تم رصد المثلث العاكس بوضوح في الصورة',
+  all:'تم رصد عناصر في الصورة',all_review:'ما تم رصد أي عنصر بوضوح',equipment_review:'تحقّق يدويًا من وجود الأداة',plate:'تم رصد موقع اللوحة',plate_review:'تعذّر رصد اللوحة بوضوح'};
+Object.assign(labels, {brake_on:'أضواء الفرامل تبدو مضاءة',brake_off:'أضواء الفرامل تبدو مطفأة',brake_review:'تعذّر تحديد السيارة للفحص'});
+const objectNames = {brake_vehicle:'السيارة المستهدفة',extinguisher:'طفاية الحريق',triangle:'المثلث العاكس',plate:'لوحة السيارة'};
+let log = [];
+try { log = JSON.parse(localStorage.getItem('tire-inspections') || '[]'); } catch {}
+if (!Array.isArray(log)) log = [];
+let image;
+let imageUrl;
+let stream;
+let stage;
+let processing = false;
+
+const reportPanel = document.getElementById('vehicle-report');
+const reportForm = document.getElementById('report-form');
+const reportDocument = document.getElementById('report-document');
+const addToReport = document.getElementById('add-to-report');
+const reportNotice = document.getElementById('report-notice');
+const attachNotice = document.getElementById('attach-notice');
+const attachedResults = document.getElementById('attached-results');
+const attached = [];
+let currentResult;
+const dashboard = document.getElementById('dashboard');
+const inspection = document.getElementById('inspection-page');
+const reportPage = document.getElementById('report-page');
+const navButtons = [...document.querySelectorAll('.top-actions button')];
+const dashQuickFilters = [...document.querySelectorAll('[data-dash-filter]')];
+const dashDialog = document.getElementById('dash-dialog');
+const dashSearch = document.getElementById('dash-search');
+const dashFilter = document.getElementById('dash-filter');
+const dashNotice = document.getElementById('dash-notice');
+const saveDashboard = document.getElementById('save-to-dashboard');
+const dashStorage = 'gp-vehicle-reports-v1';
+let reports = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(dashStorage) || '[]');
+  if (Array.isArray(saved)) reports = saved;
+} catch {}
+
+const reviewLabel = reviewed => reviewed ? 'تمت المراجعة' : 'بانتظار المراجعة';
+const latinNumber = value => value.replace(/[٠-٩۰-۹]/g, digit =>
+  String((digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0))));
+const normalizeSearch = value => latinNumber(value).toLowerCase().replace(/[\s\p{Pd}]/gu,'');
+
+function persistReports(next) {
+  try {
+    localStorage.setItem(dashStorage, JSON.stringify(next));
+    reports = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderDashboard() {
+  const reviewed = reports.filter(entry => entry.reviewed).length;
+  const count = new Intl.NumberFormat('ar-JO');
+  document.getElementById('dash-total').textContent = count.format(reports.length);
+  document.getElementById('dash-reviewed').textContent = count.format(reviewed);
+  document.getElementById('dash-pending').textContent = count.format(reports.length - reviewed);
+  const query = normalizeSearch(dashSearch.value);
+  for (const button of dashQuickFilters) {
+    button.setAttribute('aria-pressed', String(button.dataset.dashFilter === dashFilter.value));
+  }
+  document.getElementById('dash-clear').disabled = !dashFilter.value && !dashSearch.value;
+  const listed = reports.filter(entry =>
+    (!dashFilter.value || (dashFilter.value === 'reviewed') === entry.reviewed) &&
+    [entry.id, entry.plate].some(value => normalizeSearch(value).includes(query)));
+  const rows = document.getElementById('dash-rows');
+  rows.replaceChildren();
+  for (const entry of listed) {
+    const row = rows.insertRow();
+    for (const value of [entry.id, entry.plate, displayReportDate(entry.time)]) {
+      const cell = row.insertCell();
+      cell.dir = 'auto';
+      cell.textContent = value;
+    }
+    const state = document.createElement('span');
+    state.className = 'dash-state';
+    state.dataset.review = String(!entry.reviewed);
+    state.textContent = reviewLabel(entry.reviewed);
+    row.insertCell().append(state);
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'secondary';
+    open.textContent = 'عرض التقرير';
+    open.setAttribute('aria-label','عرض التقرير ' + entry.id);
+    open.onclick = () => showReportDetails(entry);
+    row.insertCell().append(open);
+  }
+  const headings = [...document.querySelectorAll('#dash-table th')].map(cell => cell.textContent);
+  for (const row of rows.rows) [...row.cells].forEach((cell, index) => { cell.dataset.title = headings[index]; });
+  document.getElementById('dash-table').hidden = !listed.length;
+  const empty = document.getElementById('dash-empty');
+  empty.hidden = listed.length > 0;
+  empty.textContent = reports.length ? 'لا توجد تقارير تطابق البحث أو الفلتر.' :
+    'السجل فارغ. بعد معاينة تقرير مركبة، اختر «تسجيل في لوحة المتابعة».';
+}
+
+function showReportDetails(entry) {
+  const detail = document.getElementById('dash-detail');
+  detail.replaceChildren();
+  document.getElementById('dash-detail-title').textContent = 'التقرير ' + entry.id;
+  const pairs = [
+    ['حالة المتابعة', reviewLabel(entry.reviewed)],
+    ...entry.facts,
+    ...entry.results.map(row => [row[0], row[1] + (row[2] === '—' ? '' : ' · ' + row[2])]),
+    ['ملاحظات المفتّش', entry.notes]
+  ];
+  for (const [label,value] of pairs) {
+    const key = document.createElement('dt');
+    key.textContent = label;
+    const text = document.createElement('dd');
+    text.dir = 'auto';
+    text.textContent = value;
+    detail.append(key,text);
+  }
+  const change = document.getElementById('dash-change-status');
+  change.textContent = entry.reviewed ? 'إعادة إلى المراجعة' : 'تحديد كتمت مراجعته';
+  change.onclick = () => {
+    const next = reports.map(report => report.id === entry.id ? {...report, reviewed:!report.reviewed} : report);
+    if (!persistReports(next)) {
+      change.textContent = 'تعذّر الحفظ. حاول مرة ثانية.';
+      return;
+    }
+    dashDialog.close();
+    renderDashboard();
+    dashNotice.textContent = 'تم تحديث حالة المتابعة للتقرير ' + entry.id + '.';
+    document.getElementById('dash-reports').scrollIntoView({block:'nearest'});
+    dashFilter.focus({preventScroll:true});
+  };
+  dashDialog.showModal();
+}
+
+let dashboardDraftId;
+function showPage(page) {
+  for (const [index, section] of [inspection, reportPage, dashboard].entries()) {
+    section.hidden = section !== page;
+    if (section === page) navButtons[index].setAttribute('aria-current','page');
+    else navButtons[index].removeAttribute('aria-current');
+  }
+  if (page !== inspection && stream) {
+    closeCamera();
+    if (stage === 'start') status.textContent = 'بانتظار الصورة';
+  }
+  if (page !== reportPage) reportDocument.hidden = true;
+}
+
+function openInspection() {
+  if (cameraReportStep !== null) { openReport(); return; }
+  showPage(inspection);
+  document.getElementById('heading').focus();
+}
+
+function openDashboard() {
+  if (cameraReportStep !== null) { openReport(); return; }
+  showPage(dashboard);
+  renderDashboard();
+  document.getElementById('dash-heading').focus();
+}
+document.getElementById('open-inspection').onclick = openInspection;
+document.getElementById('open-dashboard').onclick = openDashboard;
+document.getElementById('back-to-inspection').onclick = openInspection;
+dashSearch.addEventListener('input', renderDashboard);
+dashFilter.addEventListener('change', renderDashboard);
+for (const button of dashQuickFilters) button.onclick = () => {
+  dashFilter.value = button.dataset.dashFilter;
+  renderDashboard();
+};
+document.getElementById('dash-clear').onclick = () => {
+  dashSearch.value = '';
+  dashFilter.value = '';
+  renderDashboard();
+  dashSearch.focus();
+};
+
+saveDashboard.onclick = () => {
+  const plate = reportForm.elements.namedItem('plate').value.trim();
+  if (reportDocument.hidden || !plate) return;
+  const facts = [...document.getElementById('report-facts').children];
+  const pairs = facts.filter((_,index) => index % 2 === 0).map((cell,index) =>
+    [cell.textContent,facts[index * 2 + 1].textContent]);
+  const results = [...document.getElementById('document-results').tBodies[0].rows]
+    .map(row => [...row.cells].map(cell => cell.textContent));
+  const previous = reports.find(report => report.id === dashboardDraftId);
+  if (previous && normalizeSearch(previous.plate) !== normalizeSearch(plate) &&
+      !window.confirm('تغيّر رقم اللوحة. هل تريد تحديث رقم اللوحة في التقرير المسجّل؟')) return;
+  const id = dashboardDraftId || 'GP-' + crypto.randomUUID().split('-').slice(0,2).join('-').toUpperCase();
+  const entry = {id,plate,facts:pairs,results,notes:document.getElementById('document-notes').textContent,
+    time:previous?.time || new Date().toISOString(),reviewed:false};
+  if (!persistReports([entry,...reports.filter(report => report.id !== id)])) {
+    document.getElementById('report-save-state').textContent = 'تعذّر حفظ التقرير على هذا الجهاز.';
+    return;
+  }
+  dashboardDraftId = id;
+  document.getElementById('report-save-state').textContent = 'تم تسجيل التقرير ' + id + '.';
+  saveDashboard.disabled = true;
+};
+const cameraSteps = [
+  {title:'خلف المركبة',tip:'اظهر خلف المركبة بالكامل مع اللوحة. اطلب تشغيل الفرامل أثناء الالتقاط.', modes:['plate','brake']},
+  {title:'صندوق المركبة',tip:'اظهر الطفاية والمثلث العاكس في نفس الكادر.',modes:['extinguisher','triangle']},
+  {title:'نقشة الإطار',tip:'قرّب الكاميرا حتى تظهر نقشة الإطار بوضوح.',modes:['tire']}
+];
+const reportCapture = document.getElementById('report-capture-panel');
+const reportStep = document.getElementById('report-capture-step');
+const reportCameraStatus = document.getElementById('report-camera-status');
+const reportVideo = document.getElementById('report-video');
+const reportUpload = document.getElementById('report-upload');
+const reportTakePhoto = document.getElementById('report-take-photo');
+const reportStart = document.getElementById('start-camera-report');
+const reportSkip = document.getElementById('report-skip');
+const reportFinish = document.getElementById('report-finish');
+let cameraReportStep = null;
+let reportStream;
+let reportBusy = false;
+let cameraReportUsed = false;
+const reportPlatePreview = document.getElementById('report-plate-preview');
+
+function clearReportPlatePreview() {
+  reportPlatePreview.hidden = true;
+  reportPlatePreview.removeAttribute('src');
+}
+
+async function showReportPlatePreview(photo, detections) {
+  if (detections?.length !== 1 || !Array.isArray(detections[0].bounds)) return;
+  const bitmap = await createImageBitmap(photo).catch(() => null);
+  if (!bitmap) return;
+  try {
+    const [left,top,right,bottom] = detections[0].bounds;
+    const width = (right - left) * bitmap.width;
+    const height = (bottom - top) * bitmap.height;
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 2 || height < 2) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(480, Math.ceil(width));
+    canvas.height = Math.max(1, Math.round(height * canvas.width / width));
+    canvas.getContext('2d').drawImage(bitmap, left * bitmap.width, top * bitmap.height,
+      width, height, 0, 0, canvas.width, canvas.height);
+    reportPlatePreview.src = canvas.toDataURL('image/jpeg');
+    reportPlatePreview.hidden = false;
+  } finally {
+    bitmap.close();
+  }
+}
+
+function stopReportCamera() {
+  reportStream?.getTracks().forEach(track => track.stop());
+  reportStream = null;
+  reportVideo.srcObject = null;
+  reportVideo.hidden = true;
+}
+
+function setReportCameraBusy(value) {
+  reportBusy = value;
+  for (const id of ['open-inspection','open-dashboard']) document.getElementById(id).disabled = cameraReportStep !== null;
+  reportUpload.disabled = reportSkip.disabled = reportFinish.disabled = value;
+  addToReport.disabled = value || cameraReportStep !== null || attached.includes(currentResult);
+  document.getElementById('clear-report').disabled = value || cameraReportStep !== null;
+  reportForm.querySelector('[type=submit]').disabled = value || cameraReportStep !== null;
+  reportTakePhoto.disabled = value || !reportStream;
+}
+
+function showReportCameraStep() {
+  const current = cameraSteps[cameraReportStep];
+  reportStep.textContent = (cameraReportStep + 1).toLocaleString('ar-JO') + ' من ٣ · ' + current.title;
+  document.getElementById('report-capture-tip').textContent = current.tip;
+  reportStep.focus();
+}
+
+async function startCameraReport() {
+  if (cameraReportStep !== null || processing) return;
+  if ((attached.length || cameraReportUsed) &&
+      !window.confirm('بدء تقرير لمركبة جديدة؟ سيتم استبدال مسودة المركبة الحالية.')) return;
+  if (attached.length || cameraReportUsed) {
+    for (const name of ['plate','vehicle','color','notes']) reportForm.elements.namedItem(name).value = '';
+    attached.length = 0;
+    renderAttachments();
+  }
+  dashboardDraftId = undefined;
+  cameraReportUsed = true;
+  cameraReportStep = 0;
+  clearPreview();
+  resetInspection();
+  clearReportPlatePreview();
+  reportStart.hidden = true;
+  reportCapture.hidden = false;
+  showReportCameraStep();
+  setReportCameraBusy(true);
+  reportCameraStatus.textContent = 'جاري فتح الكاميرا…';
+  try {
+    reportStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    reportVideo.srcObject = reportStream;
+    await reportVideo.play();
+    reportVideo.hidden = false;
+    reportCameraStatus.textContent = 'الكاميرا جاهزة.';
+  } catch {
+    stopReportCamera();
+    reportCameraStatus.textContent = 'تعذّر فتح الكاميرا. يمكنك اختيار صورة لكل زاوية.';
+  } finally {
+    setReportCameraBusy(false);
+  }
+}
+
+function finishCameraReport() {
+  if (cameraReportStep === null || reportBusy) return;
+  stopReportCamera();
+  cameraReportStep = null;
+  reportCapture.hidden = true;
+  reportStart.hidden = false;
+  reportStart.textContent = 'بدء تقرير لمركبة جديدة';
+  setReportCameraBusy(false);
+  buildVehicleReport(true);
+}
+
+function advanceReportCamera() {
+  cameraReportStep += 1;
+  if (cameraReportStep === cameraSteps.length) finishCameraReport();
+  else showReportCameraStep();
+}
+
+async function analyzeReportPhoto(file) {
+  if (reportBusy || cameraReportStep === null || !file) return;
+  setReportCameraBusy(true);
+  let complete = false;
+  try {
+    if (!file.size || file.size > imageLimit || (file.type && !file.type.startsWith('image/'))) {
+      throw new Error('اختار صورة JPG أو PNG بحجم أقل من ٨ ميغابايت.');
+    }
+    const results = [];
+    let plateHits;
+    for (const kind of cameraSteps[cameraReportStep].modes) {
+      reportCameraStatus.textContent = 'جاري تحليل ' + modeNames[kind] + '…';
+      const response = await requestInspection('predict', {method:'POST',body:file}, kind);
+      const data = await response.json();
+      if (!data || !Object.hasOwn(labels, data.label)) throw new Error('تعذّر قراءة نتيجة ' + modeNames[kind] + '.');
+      const result = kind === 'plate' && data.label === 'plate'
+        ? 'تم تحديد موضع اللوحة. رقم اللوحة بحاجة إلى إدخال وتأكيد.'
+        : labels[data.label];
+      if (kind === 'plate' && data.label === 'plate') plateHits = data.detections;
+      results.push({mode:kind,result,time:new Date().toISOString()});
+    }
+    await showReportPlatePreview(file, plateHits);
+    attached.push(...results);
+    renderAttachments();
+    reportCameraStatus.textContent = 'أُضيفت نتائج الزاوية للتقرير.';
+    complete = true;
+  } catch (error) {
+    reportCameraStatus.textContent = error.message || 'تعذّر تحليل الصورة. أعِد الالتقاط.';
+  } finally {
+    setReportCameraBusy(false);
+  }
+  if (complete) advanceReportCamera();
+}
+
+reportStart.onclick = startCameraReport;
+reportFinish.onclick = finishCameraReport;
+reportSkip.onclick = () => {
+  if (reportBusy || cameraReportStep === null) return;
+  reportCameraStatus.textContent = 'تم تخطّي الزاوية. ستظهر بنودها كغير مفحوصة.';
+  advanceReportCamera();
+};
+reportUpload.onchange = () => {
+  analyzeReportPhoto(reportUpload.files[0]);
+  reportUpload.value = '';
+};
+reportTakePhoto.onclick = () => {
+  if (reportBusy || !reportVideo.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = reportVideo.videoWidth;
+  canvas.height = reportVideo.videoHeight;
+  canvas.getContext('2d').drawImage(reportVideo, 0, 0);
+  setReportCameraBusy(true);
+  canvas.toBlob(file => {
+    setReportCameraBusy(false);
+    if (file) analyzeReportPhoto(file);
+    else reportCameraStatus.textContent = 'تعذّر التقاط الصورة. حاول مرة ثانية.';
+  }, 'image/jpeg', .9);
+};
+window.addEventListener('pagehide', stopReportCamera);
+
+
+function openReport() {
+  showPage(reportPage);
+  reportPanel.open = true;
+  document.getElementById('report-page-heading').focus();
+}
+
+function displayReportDate(timestamp) {
+  return new Intl.DateTimeFormat('ar-JO', {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Amman'})
+    .format(new Date(timestamp));
+}
+
+function renderAttachments() {
+  attachedResults.replaceChildren();
+  document.getElementById('attached-empty').hidden = attached.length > 0;
+  for (const [index, entry] of attached.entries()) {
+    const line = document.createElement('li');
+    const description = document.createElement('span');
+    description.textContent = modeNames[entry.mode] + ' · ' + entry.result;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.textContent = 'إزالة';
+    remove.setAttribute('aria-label','إزالة نتيجة ' + modeNames[entry.mode]);
+    remove.onclick = () => {
+      attached.splice(index, 1);
+      clearPreview();
+      if (entry === currentResult) {
+        addToReport.disabled = false;
+        addToReport.textContent = 'إرفاق هذه النتيجة بالتقرير';
+      }
+      renderAttachments();
+      (attachedResults.querySelectorAll('button')[Math.min(index, attached.length - 1)] ||
+        reportForm.querySelector('[type=submit]')).focus();
+    };
+    line.append(description, remove);
+    attachedResults.append(line);
+  }
+}
+
+function clearPreview() {
+  reportDocument.hidden = true;
+  reportNotice.textContent = '';
+}
+
+document.getElementById('open-report').onclick = openReport;
+reportForm.addEventListener('input', clearPreview);
+addToReport.onclick = () => {
+  if (cameraReportStep !== null || !currentResult || attached.includes(currentResult)) return;
+  attached.push(currentResult);
+  renderAttachments();
+  clearPreview();
+  addToReport.disabled = true;
+  addToReport.textContent = 'النتيجة مرفقة بالتقرير';
+  attachNotice.textContent = 'أُضيفت النتيجة. بتقدري تفتحي تقرير المركبة من الشريط العلوي.';
+  reportPanel.open = true;
+};
+document.getElementById('clear-report').onclick = () => {
+  const hasDraft = attached.length || [...new FormData(reportForm)].some(([name,value]) =>
+    value !== reportForm.elements.namedItem(name).defaultValue);
+  if (!hasDraft || !window.confirm('تمسحي بيانات التقرير والنتائج المرفقة؟')) return;
+  reportForm.reset();
+  dashboardDraftId = undefined;
+  attached.length = 0;
+  cameraReportUsed = false;
+  clearReportPlatePreview();
+  reportStart.textContent = 'بدء تصوير المركبة';
+  clearPreview();
+  renderAttachments();
+  if (currentResult) {
+    addToReport.disabled = false;
+    addToReport.textContent = 'إرفاق هذه النتيجة بالتقرير';
+    attachNotice.textContent = '';
+  }
+  reportNotice.textContent = 'تم مسح مسودة التقرير.';
+  reportForm.elements.namedItem('plate').focus();
+};
+
+reportForm.onsubmit = event => {
+  event.preventDefault();
+  if (cameraReportStep === null) buildVehicleReport(cameraReportUsed);
+};
+
+function buildVehicleReport(allowMissingPlate) {
+  const fields = new FormData(reportForm);
+  const get = name => String(fields.get(name) || '').trim();
+  for (const name of ['plate', 'recipient']) {
+    if (get(name) || (name === 'plate' && allowMissingPlate)) continue;
+    clearPreview();
+    reportNotice.textContent = name === 'plate' ? 'أدخل رقم لوحة المركبة.' : 'أدخل اسم الجهة المستلمة.';
+    reportForm.elements.namedItem(name).focus();
+    return;
+  }
+  const facts = document.getElementById('report-facts');
+  facts.replaceChildren();
+  for (const [label,value] of [
+    ['الجهة الموجّه إليها', get('recipient')], ['تاريخ إعداد التقرير', displayReportDate(Date.now())],
+    ['رقم اللوحة', get('plate') || 'بحاجة إلى إدخال وتأكيد'],
+    ['النوع والطراز', get('vehicle') || (allowMissingPlate ? 'غير محدّد' : '')],
+    ['اللون', get('color') || (allowMissingPlate ? 'غير محدّد' : '')],
+    ['المفتّش', get('inspector') || (allowMissingPlate ? 'غير محدّد' : '')],
+    ['موقع الفحص', get('location') || (allowMissingPlate ? 'غير محدّد' : '')]
+  ]) {
+    if (!value) continue;
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const detail = document.createElement('dd');
+    detail.dir = 'auto';
+    detail.textContent = value;
+    facts.append(term, detail);
+  }
+  const table = document.getElementById('document-results');
+  const rows = table.tBodies[0];
+  rows.replaceChildren();
+  for (const entry of attached) {
+    const row = rows.insertRow();
+    for (const value of [modeNames[entry.mode],entry.result,displayReportDate(entry.time)]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  if (allowMissingPlate) {
+    const seen = new Set(attached.map(entry => entry.mode));
+    for (const kind of cameraSteps.flatMap(step => step.modes)) {
+      if (seen.has(kind)) continue;
+      const row = rows.insertRow();
+      for (const value of [modeNames[kind], 'غير مفحوص', '—']) row.insertCell().textContent = value;
+    }
+  }
+  table.hidden = !rows.rows.length;
+  document.getElementById('document-empty').hidden = Boolean(rows.rows.length);
+  document.getElementById('document-notes').textContent = get('notes') || 'لا توجد ملاحظات.';
+  reportDocument.hidden = false;
+  reportNotice.textContent = get('plate') ? 'المعاينة جاهزة للمراجعة والتسجيل أو الطباعة.'
+    : 'المعاينة جاهزة. أضف رقم اللوحة وأعد المعاينة قبل التسليم.';
+  document.getElementById('print-report').disabled = !get('plate');
+  saveDashboard.disabled = !get('plate');
+  document.getElementById('report-save-state').textContent = '';
+  document.getElementById('document-heading').focus();
+}
+document.getElementById('print-report').onclick = () => {
+  if (!reportDocument.hidden) window.print();
+};
+document.getElementById('edit-report').onclick = openReport;
+
+function setStage(nextStage) {
+  stage = nextStage;
+  for (const item of document.querySelectorAll('[data-step]')) {
+    if (item.dataset.step === stage) item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+  }
+  status.dataset.state = stage === 'result' && status.dataset.warning !== 'true' ? 'success' : '';
+  stepHint.textContent = {
+    start:'اختار بند الفحص، وبعدها أضف صورة.',
+    preview:'تأكّد إن البند واضح بالصورة، ثم اضغط «تحليل الصورة».',
+    result:'تقدر تبدأ فحص جديد أو تختار بند ثاني.'
+  }[stage];
+  sample.hidden = stage !== 'start';
+  run.hidden = stage !== 'preview';
+  restart.hidden = stage !== 'result';
+  addToReport.hidden = stage !== 'result';
+  options.hidden = stage !== 'start';
+  switchImage.hidden = stage !== 'preview';
+}
+
+const confidenceFormat = new Intl.NumberFormat('ar-JO', {style:'percent', maximumFractionDigits:1});
+function validConfidence(value) {
+  return Number.isFinite(value) && value >= 0 && value <= 1;
+}
+
+function renderHistory() {
+  historyView.replaceChildren();
+  if (!log.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-history';
+    empty.textContent = 'ستظهر هنا أول نتيجة بعد تحليل الصورة.';
+    historyView.append(empty);
+  }
+  for (const item of log) {
+    const row = document.createElement('div');
+    const result = document.createElement('strong');
+    const time = document.createElement('time');
+    row.className = 'record';
+    result.textContent = item.result;
+    time.textContent = new Date(item.time).toLocaleString('ar-JO');
+    const details = document.createElement('div');
+    const confidence = document.createElement('span');
+    confidence.className = 'record-confidence';
+    confidence.textContent = validConfidence(item.confidence)
+      ? 'ثقة المودل ' + confidenceFormat.format(item.confidence)
+      : 'درجة الثقة غير متاحة';
+    if (modeNames[item.mode]) {
+      const title = document.createElement('div');
+      title.className = 'record-mode';
+      title.textContent = modeNames[item.mode];
+      details.append(title);
+    }
+    details.append(result, document.createElement('br'), confidence);
+    if (Array.isArray(item.detections) && item.detections.some(hit => validConfidence(hit.confidence))) {
+      confidence.textContent = item.detections.filter(hit => validConfidence(hit.confidence)).map(hit =>
+        objectNames[hit.label] + ' ' + confidenceFormat.format(hit.confidence)).join(' · ');
+    }
+    row.append(details,time);
+    historyView.append(row);
+  }
+}
+
+function clearDetections() {
+  bounds.replaceChildren();
+  bounds.hidden = true;
+}
+
+function drawDetections(detections) {
+  clearDetections();
+  for (const hit of detections) {
+    const [left, top, right, bottom] = hit.bounds;
+    const marker = document.createElement('div');
+    const caption = document.createElement('span');
+    marker.className = 'bounds';
+    marker.dataset.label = hit.label;
+    caption.textContent = objectNames[hit.label];
+    Object.assign(marker.style, {left:100*left+'%',top:100*top+'%',
+      width:100*(right-left)+'%',height:100*(bottom-top)+'%'});
+    marker.append(caption);
+    bounds.append(marker);
+  }
+  bounds.hidden = detections.length === 0;
+}
+
+function showUploadError(message = '') {
+  uploadError.textContent = message;
+  uploadError.hidden = !message;
+}
+
+async function loadImage(file, source) {
+  if (file.size > imageLimit) throw new Error('الصورة أكبر من ٨ ميغابايت. ارفع صورة أصغر.');
+  if (!file.size || (file.type && !file.type.startsWith('image/'))) {
+    throw new Error('اختار ملف صورة بصيغة JPG أو PNG.');
+  }
+  const url = URL.createObjectURL(file);
+  const decoded = new Image();
+  try {
+    decoded.src = url;
+    await decoded.decode();
+  } catch {
+    URL.revokeObjectURL(url);
+    throw new Error('تعذّر فتح الصورة. جرّب نسخة بصيغة JPG أو PNG.');
+  }
+  setImage(file, url, source);
+}
+
+async function receiveUpload(file, source) {
+  if (!file || processing) return;
+  busy(true);
+  showUploadError();
+  let accepted = false;
+  try {
+    await loadImage(file, source);
+    accepted = true;
+  } catch (error) {
+    showUploadError(error.message);
+  } finally {
+    busy(false);
+  }
+  (accepted ? run : stage === 'start' ? upload : switchImage).focus({preventScroll:true});
+}
+
+function setImage(file, url, source) {
+  imageSource.textContent = source;
+  resultDetail.textContent = 'اضغط على «تحليل الصورة» لعرض النتيجة.';
+  closeCamera();
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  image = file;
+  imageUrl = url;
+  preview.src = imageUrl;
+  previewWrap.hidden = false;
+  clearDetections();
+  document.getElementById('placeholder').hidden = true;
+  run.disabled = false;
+  status.dataset.warning = 'false';
+  status.textContent = 'الصورة جاهزة للتحليل';
+
+  setStage('preview');
+}
+
+function closeCamera() {
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+  video.srcObject = null;
+  video.hidden = capture.hidden = true;
+  camera.textContent = 'فتح الكاميرا';
+  previewWrap.hidden = !image;
+  document.getElementById('placeholder').hidden = Boolean(image);
+}
+
+function busy(value) {
+  processing = value;
+  if (value) photoArea.dataset.dragging = 'false';
+  mode.disabled = upload.disabled = sample.disabled = camera.disabled = capture.disabled = switchImage.disabled = value;
+  modeButtons.forEach(button => { button.disabled = value; });
+  run.disabled = value || !image || Boolean(stream);
+}
+
+camera.onclick = async () => {
+  if (cameraReportStep !== null) { openReport(); return; }
+  if (stream) {
+    closeCamera();
+    busy(false);
+    status.textContent = image ? 'جاهزة للتحليل' : 'بانتظار الصورة';
+    return;
+  }
+  busy(true);
+  showUploadError();
+  status.dataset.warning = 'false';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:true});
+    video.srcObject = stream;
+    await video.play();
+    if (inspection.hidden) { closeCamera(); return; }
+    previewWrap.hidden = document.getElementById('placeholder').hidden = true;
+    video.hidden = capture.hidden = false;
+    camera.textContent = 'إغلاق الكاميرا';
+    status.textContent = 'وجّه الكاميرا نحو بند الفحص';
+  } catch {
+    closeCamera();
+    showUploadError('تعذّر فتح الكاميرا. اسمح بالوصول إلها أو ارفع صورة من الجهاز.');
+  } finally {
+    busy(false);
+    if (!inspection.hidden) (stream ? capture : camera).focus({preventScroll:true});
+  }
+};
+capture.onclick = () => {
+  if (!video.videoWidth || !video.videoHeight) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  busy(true);
+  canvas.toBlob(file => {
+    busy(false);
+    if (file) receiveUpload(file, 'التقاط من الكاميرا');
+    else showUploadError('تعذّر التقاط الصورة. حاول مرة ثانية.');
+  }, 'image/jpeg', 0.9);
+};
+window.addEventListener('pagehide', () => closeCamera());
+
+upload.onchange = () => {
+  receiveUpload(upload.files[0], 'صورة مرفوعة');
+  upload.value = '';
+};
+photoArea.addEventListener('dragover', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  const allowed = !processing && !stream && stage !== 'result';
+  event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
+  if (allowed) photoArea.dataset.dragging = 'true';
+});
+photoArea.addEventListener('dragleave', event => {
+  if (!photoArea.contains(event.relatedTarget)) photoArea.dataset.dragging = 'false';
+});
+photoArea.addEventListener('drop', event => {
+  if (!event.dataTransfer.types.includes('Files')) return;
+  event.preventDefault();
+  photoArea.dataset.dragging = 'false';
+  if (!processing && !stream && stage !== 'result') receiveUpload(event.dataTransfer.files[0], 'صورة مرفوعة');
+});
+mode.onchange = () => {
+  const title = modeNames[mode.value];
+  for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode.value));
+  document.getElementById('brake-metrics').hidden = mode.value !== 'brake';
+  document.getElementById('heading').textContent = mode.value === 'all' ? title : 'فحص ' + title;
+  document.getElementById('instructions').textContent = mode.value === 'tire'
+    ? 'ارفع صورة مقرّبة لنقشة الإطار أو جرّب إحدى صور الاختبار.'
+    : mode.value === 'all' ? 'ارفع صورة لفحص الطفاية والمثلث واللوحة معًا، أو جرّب الصورة المركّبة.'
+    : mode.value === 'brake' ? 'ارفع صورة يظهر فيها خلف السيارة بوضوح لتصنيف حالة أضواء الفرامل.'
+    : mode.value === 'plate' ? 'ارفع صورة واضحة للسيارة أو جرّب عينة لكشف موضع اللوحة.'
+    : 'ارفع صورة واضحة للأداة أو جرّب إحدى صور الاختبار.';
+  resetInspection();
+};
+function resetInspection() {
+  image = null;
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  imageUrl = null;
+  preview.removeAttribute('src');
+  clearDetections();
+  closeCamera();
+  busy(false);
+  setStage('start');
+  currentResult = undefined;
+  attachNotice.textContent = '';
+  showUploadError();
+  status.dataset.warning = 'false';
+  status.textContent = 'بانتظار الصورة';
+  imageSource.textContent = 'JPG أو PNG · حتى ٨ MB';
+  resultDetail.textContent = 'ستظهر نتيجة البند المختار بعد تحليل الصورة.';
+}
+restart.onclick = switchImage.onclick = () => {
+  resetInspection();
+  upload.focus({preventScroll:true});
+};
+for (const button of modeButtons) button.onclick = () => {
+  if (mode.value === button.dataset.mode) return;
+  mode.value = button.dataset.mode;
+  mode.dispatchEvent(new Event('change'));
+};
+
+function renderResult(data, detections) {
+  const hits = detections.filter(hit => validConfidence(hit.confidence));
+  resultDetail.replaceChildren();
+  if (hits.length) {
+    const list = document.createElement('ul');
+    for (const hit of hits) {
+      const row = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = objectNames[hit.label];
+      const confidence = document.createElement('strong');
+      confidence.textContent = confidenceFormat.format(hit.confidence);
+      row.append(name, confidence);
+      list.append(row);
+    }
+    resultDetail.append('درجات ثقة الكشف', list);
+  } else if (validConfidence(data.confidence)) {
+    resultDetail.textContent = 'ثقة النموذج لهذه الصورة ' + confidenceFormat.format(data.confidence);
+  } else if (data.label.startsWith('brake_')) {
+    resultDetail.textContent = data.label === 'brake_review'
+      ? 'جرّب صورة أوضح لخلف سيارة واحدة.'
+      : 'الإطار يحدّد السيارة التي جرى تحليلها.';
+  } else {
+    resultDetail.textContent = 'يمكن إعادة الفحص بصورة أوضح.';
+  }
+}
+
+async function requestInspection(path, init, inspectionMode = mode.value) {
+  if (location.protocol === 'file:') {
+    throw new Error('افتح Start Inspection.cmd من مجلد المشروع لتشغيل تجربة الصور والتحليل.');
+  }
+  let response;
+  try {
+    response = await fetch('/api/' + path + '?mode=' + encodeURIComponent(inspectionMode),
+      {...init, signal:AbortSignal.timeout(60000)});
+  } catch (error) {
+    if (error.name === 'TimeoutError') throw new Error('استغرق الطلب وقتًا طويلًا. حاول مرة ثانية.');
+    throw new Error('تعذّر الاتصال بمحطة الفحص. شغّل Start Inspection.cmd واترك نافذة التشغيل مفتوحة.');
+  }
+  const contentType = response.headers.get('Content-Type') || '';
+  const expectedType = path === 'sample' ? 'image/' : 'application/json';
+  if (response.ok && contentType.startsWith(expectedType)) return response;
+  if (!response.ok && contentType.startsWith('application/json')) {
+    const error = await response.json().catch(() => null);
+    if (error?.error) throw new Error(error.error);
+  }
+  if (response.status === 404 || contentType.startsWith('text/html')) {
+    throw new Error('خدمة فحص الصور غير متاحة على هالصفحة. افتح التطبيق من Start Inspection.cmd.');
+  }
+  throw new Error(path === 'sample' ? 'تعذّر تحميل الصورة التجريبية.' : 'تعذّر تحليل الصورة.');
+}
+
+sample.onclick = async () => {
+  busy(true);
+  showUploadError();
+  status.textContent = 'جاري تحميل الصورة التجريبية…';
+  try {
+    const response = await requestInspection('sample');
+    await loadImage(await response.blob(), 'صورة تجريبية');
+  } catch (error) {
+    status.textContent = 'بانتظار الصورة';
+    showUploadError(error.message);
+  } finally {
+    busy(false);
+    (stage === 'preview' ? run : sample).focus({preventScroll:true});
+  }
+};
+run.onclick = async () => {
+  if (cameraReportStep !== null) { openReport(); return; }
+  busy(true);
+  showUploadError();
+  status.dataset.warning = 'false';
+  status.dataset.state = 'loading';
+  status.textContent = 'جاري تحليل الصورة…';
+  resultDetail.textContent = '';
+  run.textContent = 'جاري التحليل…';
+  try {
+    const response = await requestInspection('predict', {method:'POST',body:image});
+    const data = await response.json().catch(() => null);
+    if (!data || !Object.hasOwn(labels, data.label)) throw new Error('تعذّر قراءة نتيجة التحليل.');
+    const detections = data.detections ?? (data.bounds ? [data] : []);
+    const result = data.label === 'all'
+      ? labels.all + ' (' + detections.length.toLocaleString('ar-JO') + ')'
+      : labels[data.label];
+    status.textContent = result;
+    status.dataset.warning = String(!['good','extinguisher','triangle','plate','all','brake_on','brake_off'].includes(data.label));
+    drawDetections(detections);
+    renderResult(data, detections);
+    currentResult = {
+      result, mode: mode.value, time: new Date().toISOString(),
+      confidence: validConfidence(data.confidence) ? data.confidence : null,
+      detections: detections.map(({label, confidence}) => ({label, confidence}))
+    };
+    log = [currentResult, ...log].slice(0,20);
+    addToReport.disabled = cameraReportStep !== null;
+    addToReport.textContent = 'إرفاق هذه النتيجة بالتقرير';
+    try { localStorage.setItem('tire-inspections', JSON.stringify(log)); } catch {}
+    renderHistory();
+    setStage('result');
+    if (!inspection.hidden) resultHeading.focus();
+  } catch (error) {
+    status.dataset.warning = 'true';
+    status.dataset.state = 'error';
+    status.textContent = 'تعذّر تحليل الصورة';
+    resultDetail.textContent = 'أعد التحليل أو اختر صورة ثانية.';
+    showUploadError(error.message || 'تعذّر تحليل الصورة.');
+  } finally {
+    busy(false);
+    run.textContent = 'تحليل الصورة';
+    if (stage === 'preview') run.focus({preventScroll:true});
+  }
+};
+const startMode = new URLSearchParams(location.search).get('mode');
+if (Array.from(mode.options).some(option => option.value === startMode)) {
+  mode.value = startMode;
+}
+mode.onchange();
+renderHistory();
+if (location.hash === '#dashboard') openDashboard();
+if (location.hash === '#report') openReport();
+</script>
+</body>
+</html>

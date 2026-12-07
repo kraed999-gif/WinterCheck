@@ -1,0 +1,34 @@
+{
+  "threshold": 0.6,
+  "image_size": 288,
+  "validation": {
+    "positive_images": 50,
+    "localized_at_iou_50": 26,
+    "negative_images": 27,
+    "false_alarms": 1
+  },
+  "validation_closeup": {
+    "positive_images": 7,
+    "localized_at_iou_50": 7,
+    "negative_images": 0,
+    "false_alarms": 0
+  },
+  "road_test": {
+    "positive_images": 50,
+    "localized_at_iou_50": 21,
+    "negative_images": 13,
+    "false_alarms": 2
+  },
+  "closeup_test": {
+    "positive_images": 7,
+    "localized_at_iou_50": 7,
+    "negative_images": 0,
+    "false_alarms": 0
+  },
+  "sample_source": "phantom/images/val/phantom_00071.jpg",
+  "legacy_closeup_test": {
+    "positive_images": 7,
+    "localized_at_iou_50": 1,
+    "threshold": 0.8
+  }
+}

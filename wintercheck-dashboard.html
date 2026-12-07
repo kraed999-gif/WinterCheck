@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WinterCheck · Smart Monitoring Dashboard</title><style>@font-face{font-family:Noto Arabic;src:url("assets/NotoSansArabic.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--navy:#142d4e;--navy2:#1b3b60;--blue:#548dbd;--green:#249b80;--ink:#18304c;--muted:#536982;--line:#dce6f0;--surface:#f1f5f9;--amber:#9a550a;--red:#aa3547;--white:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--surface);color:var(--ink);font:13px/1.7 "Noto Arabic",system-ui,sans-serif}
+html[lang=en] body{font-family:system-ui,sans-serif}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit}
+button,a.btn{border:1px solid #cddbeb;background:white;color:var(--ink);border-radius:8px;min-height:40px;padding:6px 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none;font-weight:750}
+button:hover:not(:disabled),a.btn:hover{background:#eaf3fc}button:disabled{opacity:.48;cursor:default}.primary,button.primary,a.primary{background:var(--navy);color:white;border-color:var(--navy)}.primary:hover:not(:disabled),a.primary:hover{background:var(--navy2)}
+:focus-visible{outline:3px solid #438cd2;outline-offset:2px}
+.icon{width:17px;height:17px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh;align-items:start}
+aside.side{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;background:var(--navy);color:#e7f0fa;display:flex;flex-direction:column;gap:20px}
+.brand{display:flex;align-items:center;gap:9px;font:800 19px/1.2 system-ui;letter-spacing:.01em}
+.brand span{width:36px;height:36px;border-radius:9px;background:#dbeafa;color:var(--navy);display:grid;place-items:center}.brand .icon{width:23px;height:23px}
+.side nav{display:grid;gap:4px}.side nav button,.side nav a{width:100%;justify-content:flex-start;background:transparent;color:#e1edf8;border-color:transparent;font-weight:680;text-align:start}.side nav [aria-current=page]{background:#294d76;color:white;border-color:#5077a0}.side nav button:hover,.side nav a.btn:hover{background:#25476c}.side-foot{margin-top:auto;color:#bfd4eb;font-size:11px}
+.content{min-width:0}.top{background:#fff;border-bottom:1px solid var(--line);padding:10px clamp(13px,3vw,30px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:63px}
+#view-title:focus{outline:none}.top-label{font-weight:820}.top-actions,.action-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.top-actions button{min-height:36px;padding-block:3px}
+.main{max-width:1530px;margin:auto;padding:20px clamp(13px,3vw,30px) 32px}.main>section+section{margin-top:12px}
+.hero{background:linear-gradient(105deg,#234e77,#142d4e 62%);border-radius:13px;padding:20px clamp(14px,2.7vw,28px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
+.hero h1{font-size:clamp(24px,3vw,38px);line-height:1.42;font-weight:850}.hero p{color:#deeafa;font-size:13px}.hero .stamp{text-align:start;border:1px solid #658cb3;background:#315982;border-radius:8px;padding:7px 11px;font-size:11px;color:#ecf4ff}.stamp strong{display:block;color:white}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0;box-shadow:0 3px 10px #16344e08}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end}
+label.field{display:grid;gap:4px;font-size:11px;font-weight:780;min-width:0}
+select,input{width:100%;min-height:40px;border:1px solid #bfcfe1;color:var(--ink);background:#fff;border-radius:8px;padding:5px 8px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.kpi{border-top:3px solid var(--blue);padding:10px;min-width:0}.kpi[data-tone=pass]{border-top-color:var(--green)}.kpi[data-tone=fail]{border-top-color:#ca5464}.kpi[data-tone=review]{border-top-color:#e39d43}
+.kpi h2{font-size:11px;line-height:1.55;color:var(--muted);font-weight:780;min-height:33px;display:flex;align-items:flex-start;gap:4px}
+.kpi h2 .icon{width:14px;height:14px;margin-top:2px}
+.kpi strong{display:block;font:850 clamp(20px,2.8vw,33px)/1.2 system-ui;font-variant-numeric:tabular-nums}
+.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.periods div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.periods strong{font-size:18px;color:var(--ink)}
+.charts{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(245px,1fr);gap:11px}.chart-card{min-height:240px}
+.heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:9px}.heading h2{font-size:15px;font-weight:850}.small{color:var(--muted);font-size:11px}
+.heading select{width:auto;min-height:33px;font-size:11px}
+.linechart{width:100%;height:auto;max-height:206px;display:block}.linechart{direction:ltr}.linechart text{fill:#51667f;font:11px system-ui}
+.donut-layout{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;padding-block:10px}.donut{width:126px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.donut>span{display:grid;place-items:center;background:#fff;border-radius:50%;width:75%;aspect-ratio:1;font:800 23px system-ui}.legend{list-style:none;padding:0;margin:0;display:grid;gap:6px;flex:1;min-width:115px}.legend li{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px}.legend .icon{width:13px;height:13px}
+.bar-list{display:grid;gap:10px}.bar-row{display:grid;gap:4px}.bar-row>div:first-child{display:flex;justify-content:space-between}.rail{height:7px;background:#e8eff7;border-radius:5px;overflow:hidden}.rail span{height:100%;display:block;background:#548dbd;border-radius:5px}.rail span.pass{background:var(--green)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:start}th,td{text-align:start;padding:8px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#506781;background:#eef4fb;font-size:11px}td{font-size:12px}td button{min-height:34px;font-size:11px}tr:hover td{background:#f6faff}.pill{display:inline-flex;align-items:center;gap:4px;border-radius:5px;background:#eef4fb;color:#244d76;padding:2px 6px;font-size:11px;font-weight:760}.pill .icon{width:13px;height:13px}.pill.pass{background:#e2f4ed;color:#17624d}.pill.fail{background:#fcebef;color:#9b2c3e}.pill.review{background:#fff1de;color:#8c4906}
+.table-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.table-tools label:first-child{flex:1 1 230px}.table-tools label{flex:0 1 170px}
+.alert-list{display:grid;gap:7px}.alert-row{border:1px solid var(--line);border-inline-start:4px solid var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 10px;flex-wrap:wrap}.alert-row[data-level=high]{border-inline-start-color:#c74d5c}.alert-row[data-level=medium]{border-inline-start-color:#db902d}
+.empty,.banner{background:#edf4fd;color:#385773;border-radius:8px;padding:8px 10px;margin-block:6px}.banner[data-error=true]{background:#fcebef;color:#902c3b}.notice-strip{background:#fff8ee;border:1px solid #ecd1a7;color:#77470d;border-radius:8px;padding:8px 11px;display:flex;align-items:center;gap:8px}.notice-strip button{margin-inline-start:auto}
+dialog{border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);width:min(540px,calc(100% - 24px))}dialog::backdrop{background:#142d4eb3}dialog form{display:grid;gap:8px}
+#locked{max-width:480px;margin:10vh auto;padding:20px}#locked button{margin-top:10px}.metrics-note{margin-top:6px}
+@media(max-width:1070px){.layout{grid-template-columns:185px minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:790px){.layout{display:block}aside.side{position:static;height:auto;padding:10px 13px;gap:8px}.side nav{display:flex;overflow:auto}.side nav button,.side nav a.btn{width:auto;flex:none}.side-foot{display:none}.charts{grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){.charts{grid-template-columns:1fr}.kpi h2{min-height:38px}.periods{gap:5px}.periods div{display:block}.brand{font-size:16px}button,a.btn,select,input{min-height:44px}.notice-strip{align-items:flex-start;flex-wrap:wrap}.notice-strip button{margin-inline-start:0}.donut-layout{flex-wrap:nowrap}}
+@media print{@page{size:A4 landscape;margin:11mm}body{background:white;color:#111;print-color-adjust:exact}.no-print,aside.side,dialog{display:none!important}.layout{display:block}.main{max-width:none;padding:0}.hero{background:white;color:var(--navy);padding:0 0 8px}.hero p{color:var(--muted)}.card{box-shadow:none;break-inside:avoid}.table-wrap{overflow:visible}tr{break-inside:avoid}.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.charts{grid-template-columns:1.75fr 1fr}}
+</style></head>
+<body>
+<div class="layout" id="layout">
+  <aside class="side no-print">
+    <div class="brand" dir="ltr"><span data-icon="shield"></span>WinterCheck</div>
+    <nav id="navigation" aria-label="WinterCheck">
+      <button type="button" data-view="overview" data-icon="dashboard" data-text="overview" aria-current="page"></button>
+      <a class="btn" href="/?mode=all" data-icon="plus" data-text="new"></a>
+      <button type="button" data-view="history" data-icon="clock" data-text="history"></button>
+      <button type="button" data-view="reports" data-icon="file" data-text="reports"></button>
+      <button type="button" data-view="analytics" data-icon="chart" data-text="analytics"></button>
+      <button type="button" data-view="alerts" data-icon="bell" data-text="alerts"></button>
+      <button type="button" data-view="users" data-icon="users" data-text="users"></button>
+      <button type="button" data-view="settings" data-icon="settings" data-text="settings"></button>
+      <button type="button" id="logout" data-icon="exit" data-text="logout"></button>
+    </nav>
+    <p class="side-foot" data-text="fiction"></p>
+  </aside>
+  <div class="content">
+    <header class="top no-print"><span class="top-label" data-text="dashboard"></span><div class="top-actions"><span id="role-tag" class="pill"></span><button type="button" id="language">English</button></div></header>
+    <main class="main">
+      <section class="hero"><div><h1 id="view-title" tabindex="-1"></h1><p id="view-copy"></p></div><div class="stamp" id="last-update"></div></section>
+      <p class="banner no-print" id="message" role="status" hidden></p>
+      <section id="queue-banner" class="notice-strip no-print"><span data-icon="alert"></span><span id="queue-copy"></span><button type="button" id="see-alerts" data-text="view_alerts"></button></section>
+      <section class="filters card no-print" id="filters" aria-label="Filters">
+        <label class="field"><span data-text="period"></span><select id="period"><option value="30" data-text="period30"></option><option value="7" data-text="period7"></option><option value="1" data-text="period1"></option><option value="custom" data-text="custom"></option></select></label>
+        <label class="field"><span data-text="center"></span><select id="center"></select></label>
+        <label class="field"><span data-text="type"></span><select id="type"></select></label>
+        <label class="field"><span data-text="state"></span><select id="state"></select></label>
+        <button type="button" id="reset" data-text="reset"></button>
+        <label class="field" id="from-field" hidden><span data-text="from"></span><input id="from" type="date"></label>
+        <label class="field" id="to-field" hidden><span data-text="to"></span><input id="to" type="date"></label>
+      </section>
+      <section id="kpis" class="kpis" aria-label="Key performance indicators"></section>
+      <section id="periods" class="periods"></section>
+      <section id="trend" class="charts">
+        <article class="card chart-card"><div class="heading"><h2 data-text="trend"></h2><select id="group-by" class="no-print"><option value="day" data-text="daily"></option><option value="week" data-text="weekly"></option><option value="month" data-text="monthly"></option></select></div><div id="line"></div></article>
+        <article class="card chart-card"><div class="heading"><h2 data-text="distribution"></h2></div><div id="donut"></div></article>
+      </section>
+      <section id="compare" class="charts">
+        <article class="card"><div class="heading"><h2 data-text="issues"></h2></div><div id="issues" class="bar-list"></div></article>
+        <article class="card"><div class="heading"><h2 data-text="centers"></h2></div><div id="centers" class="bar-list"></div></article>
+      </section>
+      <section id="model" class="card"><div class="heading"><h2 data-text="model"></h2><div class="action-row no-print"><button id="analytics-pdf" type="button" data-icon="print" data-text="pdf"></button><button id="analytics-excel" type="button" data-icon="download" data-text="excel"></button></div></div><p class="small" data-text="metrics_note"></p><p class="small metrics-note" id="model-metrics"></p></section>
+      <section id="records" class="card">
+        <div class="heading"><h2 data-text="records"></h2><div class="action-row no-print"><button type="button" id="pdf" data-icon="print" data-text="pdf"></button><button type="button" id="excel" data-icon="download" data-text="excel"></button></div></div>
+        <div class="table-tools no-print"><label class="field"><span data-text="search"></span><input type="search" id="search" dir="auto"></label><label class="field"><span data-text="sort"></span><select id="sort"><option value="new" data-text="newest"></option><option value="old" data-text="oldest"></option><option value="plate" data-text="plate"></option></select></label></div>
+        <p id="table-empty" class="empty" hidden data-text="empty"></p><div class="table-wrap" id="table-wrap" tabindex="0"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+        <div class="action-row no-print" id="paging"><button id="prev" type="button" data-text="previous"></button><span class="small" id="page-count"></span><button id="next" type="button" data-text="next"></button></div>
+      </section>
+      <section id="alert-section" class="card"><div class="heading"><h2 data-text="alerts"></h2><label class="field"><span data-text="alert_state"></span><select id="alert-filter"><option value="open" data-text="open"></option><option value="resolved" data-text="resolved"></option><option value="all" data-text="all"></option></select></label></div><div id="alert-list" class="alert-list"></div></section>
+      <section id="users" class="card"><div class="heading"><h2 data-text="users"></h2></div><p class="small" data-text="demo_security"></p><div class="table-wrap"><table><thead><tr><th data-text="role"></th><th data-text="permissions"></th></tr></thead><tbody id="permissions"></tbody></table></div><label class="field"><span data-text="change_role"></span><select id="role"><option value="supervisor" data-text="supervisor"></option><option value="reviewer" data-text="reviewer"></option><option value="viewer" data-text="viewer"></option></select></label></section>
+      <section id="settings" class="card"><div class="heading"><h2 data-text="settings"></h2></div><p class="small" data-text="demo_security"></p><div class="action-row"><button id="simulate" type="button" class="primary" data-text="simulate"></button><button id="simulate-error" type="button" data-text="simulate_error"></button></div><div id="audit-panel"><h3 data-text="activity"></h3><ul id="activity"></ul></div></section>
+    </main>
+  </div>
+</div>
+<section id="locked" class="card" hidden><h1>WinterCheck</h1><p data-text="locked"></p><button type="button" class="primary" id="login" data-text="login"></button></section>
+<script>const copy={
+dashboard:['لوحة المتابعة الذكية','Smart Monitoring Dashboard'],overview:['نظرة عامة','Overview'],new:['فحص جديد','New inspection'],history:['سجل الفحوصات','Inspection history'],reports:['التقارير','Reports'],analytics:['التحليلات','Analytics'],alerts:['الإشعارات','Notifications'],users:['إدارة المستخدمين','User management'],settings:['الإعدادات','Settings'],logout:['تسجيل الخروج','Sign out'],fiction:['مشروع التخرّج · بيانات افتراضية','Graduation project · Fictional data'],
+overview_desc:['مؤشرات حملة الشتاء ومتابعة الفحوصات عبر المراكز التجريبية.','Winter campaign indicators and inspections across demonstration centers.'],history_desc:['ابحث عن فحص حسب رقم اللوحة أو الرقم المرجعي.','Find an inspection by plate or reference number.'],reports_desc:['اعرض التقارير التجريبية وحالة اعتمادها.','Open demonstration reports and check approval status.'],analytics_desc:['قارن نتائج الحملة والمشكلات الأكثر ظهورًا.','Compare campaign outcomes and the most frequent issues.'],alerts_desc:['تابع الحالات التي تتطلب تدخل الموظف المختص.','Track cases that require staff attention.'],users_desc:['جرّب نطاق الوصول المتاح لكل دور.','Explore the access available to each simulated role.'],settings_desc:['جرّب تحديث البيانات وراجع سجل إجراءات العرض.','Simulate a data refresh and review the demo activity log.'],
+updated:['آخر تحديث','Last updated'],view_alerts:['عرض التنبيهات','View alerts'],open_count:['تنبيه مفتوح ضمن الفلاتر الحالية','open alert(s) in the current filters'],period:['فترة الفحص','Inspection period'],period30:['آخر ٣٠ يومًا','Last 30 days'],period7:['آخر ٧ أيام','Last 7 days'],period1:['اليوم','Today'],custom:['فترة مخصصة','Custom range'],from:['من تاريخ','Start date'],to:['إلى تاريخ','End date'],center:['مركز الفحص','Inspection center'],type:['نوع المركبة','Vehicle type'],state:['حالة الفحص','Inspection status'],reset:['إعادة ضبط','Reset'],all:['الكل','All'],period_error:['تاريخ البداية يجب أن يسبق تاريخ النهاية أو يساويه.','The start date must be on or before the end date.'],
+total:['المركبات المفحوصة','Vehicles inspected'],pass:['مجتاز','Pass'],fail:['غير مجتاز','Fail'],review:['يحتاج مراجعة','Needs review'],rate:['نسبة الاجتياز من الإجمالي','Pass rate of total'],pending:['بانتظار الاعتماد','Awaiting approval'],approved:['معتمد','Approved'],daily:['يومي','Daily'],weekly:['أسبوعي','Weekly'],monthly:['شهري','Monthly'],today:['فحوصات اليوم','Inspections today'],week:['آخر ٧ أيام','Last 7 days'],month:['آخر ٣٠ يومًا','Last 30 days'],
+trend:['حجم الفحوصات بمرور الوقت','Inspection volume over time'],distribution:['توزيع نتائج الفحص','Outcome distribution'],issues:['أكثر المشكلات رصدًا','Most frequently flagged issues'],centers:['مقارنة مراكز الفحص','Inspection center comparison'],model:['أداء النموذج','Model performance'],metrics_note:['دقة الاختبار تقيس الأداء على مجموعة صور محجوزة. درجة الثقة تخص كشفًا واحدًا أثناء الفحص، وتُستخدم هنا لترتيب المراجعة.','Test accuracy measures held-out dataset performance. Detection confidence applies to a single prediction and is used here to prioritize review.'],model_sample:['تجربة الفرامل السابقة: ٨٢٫٢٪ على ٥٤٥ قصّة جاهزة، و٦٦٫٠٪ على ٢٣٥ صورة طريق كاملة.','Prior brake-light experiment: 82.2% on 545 supplied crops and 66.0% on 235 full road frames.'],
+records:['تقارير الفحوصات','Inspection reports'],pdf:['طباعة / PDF','Print / PDF'],excel:['تصدير Excel','Export Excel'],search:['بحث باللوحة أو رقم التقرير','Search plate or report ID'],sort:['ترتيب حسب','Sort by'],newest:['الأحدث أولًا','Newest first'],oldest:['الأقدم أولًا','Oldest first'],plate:['لوحة المركبة','Vehicle plate'],ref:['رقم التقرير','Reference'],time:['وقت الفحص','Inspection time'],approval:['الاعتماد','Approval'],action:['الإجراء','Action'],open_report:['فتح التقرير','Open report'],empty:['لا توجد نتائج تطابق الفلاتر الحالية.','No results match the current filters.'],previous:['السابق','Previous'],next:['التالي','Next'],page:['صفحة','Page'],
+alert_state:['حالة التنبيه','Alert status'],open:['مفتوح','Open'],resolved:['تمت المعالجة','Resolved'],resolve:['تحديد كمعالج','Mark resolved'],reopen:['إعادة فتح','Reopen'],high:['أولوية عالية','High priority'],medium:['أولوية متوسطة','Medium priority'],low:['أولوية عادية','Normal priority'],blur:['صورة غير واضحة','Unclear image'],confidence:['ثقة كشف منخفضة','Low detection confidence'],missing:['بيانات ناقصة','Missing data'],manual:['مراجعة يدوية مطلوبة','Manual review required'],
+role:['الدور','Role'],permissions:['الوصول في النموذج','Demo access'],change_role:['الدور التجريبي الحالي','Current demo role'],supervisor:['مشرف','Supervisor'],reviewer:['مراجع','Reviewer'],viewer:['عرض إحصائي','Analytics viewer'],supervisor_scope:['التقارير والتنبيهات والتصدير ومراجعة الإجراءات.','Reports, alerts, exports and activity log.'],reviewer_scope:['فتح التقارير ومعالجة التنبيهات.','Open reports and resolve alerts.'],viewer_scope:['مؤشرات مجمّعة، مع إخفاء بيانات المركبات.','Aggregated indicators with vehicle identifiers hidden.'],restricted:['هذا العرض يتطلب دور المراجع أو المشرف.','This view requires the reviewer or supervisor role.'],demo_security:['الأدوار وتسجيل الدخول وسجل الإجراءات محاكاة. تُحفظ بيانات العرض محليًا.','Roles, sign-in and the activity log are simulated. Demo data is stored locally.'],
+simulate:['إضافة فحص افتراضي','Add demo inspection'],simulate_error:['محاكاة خطأ تحديث','Simulate refresh error'],activity:['سجل الإجراءات','Activity log'],loading:['جاري تحديث المؤشرات…','Refreshing dashboard…'],added:['أُضيف فحص افتراضي وتحدّثت المؤشرات.','A demo inspection was added and indicators updated.'],refresh_error:['تعذّر التحديث التجريبي. البيانات السابقة ما زالت معروضة، ويمكنك إعادة المحاولة.','The simulated refresh failed. Previous data is still available. You can retry.'],storage_error:['تعذّر الحفظ المحلي. التغييرات متاحة في الجلسة الحالية.','Local storage is unavailable. Changes remain available in this session.'],no_activity:['لا توجد إجراءات في الجلسة بعد.','No activity has been recorded yet.'],locked:['تم تسجيل الخروج من جلسة العرض.','You signed out of the demonstration session.'],login:['دخول تجريبي','Demo sign-in'],
+amman:['عمّان','Amman'],zarqa:['الزرقاء','Zarqa'],irbid:['إربد','Irbid'],salt:['السلط','As-Salt'],car:['سيارة ركوب','Passenger car'],van:['مركبة خدمة','Van'],truck:['مركبة نقل','Truck'],
+tire:['نقشة الإطار','Tire tread'],brake:['أضواء الفرامل','Brake lights'],extinguisher:['طفاية الحريق','Fire extinguisher'],triangle:['المثلث العاكس','Warning triangle'],plate_issue:['وضوح اللوحة','Plate visibility'],processed:['تم تحديث حالة التنبيه','Alert status updated'],report_changed:['تمت مراجعة التقرير','Report reviewed'],exported:['تم تصدير Excel','Excel exported']
+};
+const glyph={shield:'M12 22s7-4 7-11V5l-7-3-7 3v6c0 7 7 11 7 11Z M9 12l2 2 4-4',dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',plus:'M12 5v14 M5 12h14',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',file:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',chart:'M3 4v16h18 M8 15v-4 M13 15V7 M18 15V9',bell:'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 20h4',users:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2',settings:'M4 7h16 M4 12h16 M4 17h16 M9 5v4 M15 10v4 M8 15v4',exit:'M10 4H4v16h6 M9 12h11l-4-4m4 4-4 4',print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 15h12v6H6z',download:'M4 16v4h16v-4 M12 4v12 M8 12l4 4 4-4',check:'M5 12l4 4L19 6',fail:'M6 6l12 12M18 6 6 18',alert:'M12 4 2 21h20z M12 10v4 M12 17v.2'};
+const $=id=>document.getElementById(id);
+const ce=(tag,className,text)=>{const element=document.createElement(tag);if(className)element.className=className;if(text!==undefined)element.textContent=text;return element;};
+const svg=(tag,attrs)=>{const element=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attrs))element.setAttribute(key,value);return element;};
+const icon=name=>{const element=svg('svg',{class:'icon',viewBox:'0 0 24 24','aria-hidden':'true'});element.append(svg('path',{d:glyph[name]}));return element;};
+const centers=['amman','zarqa','irbid','salt'];
+const types=['car','van','truck'];
+const states=['pass','fail','review'];
+const issues=['tire','brake','extinguisher','triangle','plate_issue'];
+const colors=['#249b80','#c54e63','#df9439'];
+const stateIcon={pass:'check',fail:'fail',review:'alert',approved:'check',pending:'clock'};
+const MS_DAY=86400000;
+const demoDate=new Date('2026-12-04T09:45:00+03:00');
+const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',year:'numeric',month:'2-digit',day:'2-digit'});
+const dayKey=date=>dayFormat.format(new Date(date));
+const storage='wc-dashboard-demo-v1';
+const approvalStorage='wintercheck-report-demo-v1';
+function read(key,fallback,session=false){
+  try{return JSON.parse((session?sessionStorage:localStorage).getItem(key))??fallback;}catch{return fallback;}
+}
+const initial=read(storage,{});
+let extra=Array.isArray(initial.extra)?initial.extra:[];
+let processed=initial.processed||{};
+let activity=Array.isArray(initial.activity)?initial.activity:[];
+let lastUpdate=initial.lastUpdate||demoDate.toISOString();
+let lang=initial.lang==='en'?'en':'ar';
+let role=read('wc-dash-role','supervisor',true);
+let signedIn=read('wc-dash-signed',true,true);
+let view='overview',page=0,busy=false,notice=null,noticeError=false,paginated=[];
+const t=key=>copy[key]?.[lang==='ar'?0:1]??key;
+const locale=()=>lang==='ar'?'ar-JO':'en-GB';
+const num=value=>new Intl.NumberFormat(locale()).format(value);
+const pct=value=>new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:1}).format(value);
+const dateTime=value=>new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Amman'}).format(new Date(value));
+const shortDate=value=>new Intl.DateTimeFormat(locale(),{month:'short',day:'numeric',timeZone:'Asia/Amman'}).format(new Date(value));
+const keyNormalize=value=>value.toUpperCase().replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)-(d<='٩'?0x660:0x6f0))).replace(/[\s\p{Pd}]/gu,'');
+function persist(){
+  try{localStorage.setItem(storage,JSON.stringify({extra,processed,activity,lastUpdate,lang}));return true;}
+  catch{notice='storage_error';noticeError=true;return false;}
+}
+function session(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{notice='storage_error';noticeError=true;}}
+function addEvent(type,id=''){activity.unshift({type,id,time:new Date().toISOString()});activity=activity.slice(0,40);}
+function seed(){
+  let counter=1000;
+  const rows=[];
+  const random=(n,salt)=>{
+    let value=Math.imul(n^Math.imul(salt,0x9e3779b1),0x85ebca6b);
+    value=Math.imul(value^(value>>>16),0x7feb352d);
+    value=Math.imul(value^(value>>>15),0x846ca68b);
+    return ((value^(value>>>16))>>>0)/4294967296;
+  };
+  for(let offset=29;offset>=0;offset--){
+    const count=24+(offset*13)%20+(offset%7===0?15:0);
+    for(let slot=0;slot<count;slot++){
+      const n=counter++;
+      const value=random(n,17);
+      const state=value<.72?'pass':value<.88?'fail':'review';
+      const issue=state==='pass'?null:issues[Math.floor(random(n,61)*issues.length)];
+      const approved=state!=='review'&&random(n,33)>.12;
+      const time=new Date(demoDate.valueOf()-offset*MS_DAY-(count-1-slot)*390000).toISOString();
+      const reason=state==='review'?['blur','confidence','missing','manual'][n%4]:approved?null:'pending';
+      rows.push({id:'WC-MON-'+n,plate:'DEMO-'+n,n,time,center:centers[Math.floor(random(n,2)*centers.length)],type:types[Math.floor(random(n,39)*types.length)],state,issue,approved,reason});
+    }
+  }
+  return rows;
+}
+const initialReports=seed();
+function allReports(){
+  const reviews=read(approvalStorage,[]);
+  const byId=new Map((Array.isArray(reviews)?reviews:[]).filter(value=>value?.id).map(value=>[value.id,value]));
+  return [...initialReports,...extra].map(record=>{
+    const edited=byId.get(record.id);
+    if(!edited?.approved || !edited.rows)return record;
+    const failed=Object.entries(edited.rows).find(([,value])=>value.state==='fail')?.[0];
+    const state=failed?'fail':'pass';
+    return {...record,state,issue:failed==='plate'?'plate_issue':failed||null,approved:true,reason:null};
+  });
+}
+const fromDemo=new Date(demoDate.valueOf()-29*MS_DAY);
+$('from').value=dayKey(fromDemo);$('to').value=dayKey(demoDate);
+const sections={
+  overview:['filters','kpis','periods','trend','compare','records'],
+  history:['filters','records'],reports:['filters','records'],analytics:['filters','kpis','periods','trend','compare','model'],
+  alerts:['filters','alert-section'],users:['users'],settings:['settings']
+};
+function notify(key,error=false){notice=key;noticeError=error;renderNotice();}
+function renderNotice(){$('message').hidden=!notice;$('message').dataset.error=String(noticeError);$('message').textContent=notice?t(notice):'';}
+function setView(next){
+  if(role==='viewer'&&['history','reports','alerts'].includes(next)){notify('restricted',true);return;}
+  view=next;page=0;notify(null);render();$('view-title').focus();
+}
+function filteredReports(){
+  const period=$('period').value, from=$('from').value,to=$('to').value;
+  if(period==='custom'&&from&&to&&from>to){notify('period_error',true);return [];}
+  if(notice==='period_error')notify(null);
+  return allReports().filter(r=>{
+    const day=dayKey(r.time);
+    const inRange=period==='custom'?(!from||day>=from)&&(!to||day<=to):day>=dayKey(demoDate.valueOf()-(Number(period)-1)*MS_DAY)&&day<=dayKey(demoDate);
+    return inRange&&(!$('center').value||r.center===$('center').value)&&(!$('type').value||r.type===$('type').value)&&(!$('state').value||r.state===$('state').value);
+  });
+}
+function pill(state,text=t(state)){
+  const element=ce('span','pill '+state);
+  if(stateIcon[state])element.append(icon(stateIcon[state]));
+  element.append(text);return element;
+}
+function blank(target){target.replaceChildren(ce('p','empty',t('empty')));}
+function renderKpis(rows){
+  const counts=Object.fromEntries(states.map(state=>[state,rows.filter(row=>row.state===state).length]));
+  const pending=rows.filter(row=>!row.approved).length;
+  const kpi=[
+    ['total',num(rows.length),'dashboard'],['pass',num(counts.pass),'check'],['fail',num(counts.fail),'fail'],
+    ['review',num(counts.review),'alert'],['rate',rows.length?pct(counts.pass/rows.length):'—','chart'],['pending',num(pending),'clock']
+  ];
+  $('kpis').replaceChildren(...kpi.map(([key,value,symbol])=>{
+    const card=ce('article','card kpi');card.dataset.tone=key;
+    const heading=ce('h2');heading.append(icon(symbol),t(key));card.append(heading,ce('strong','',value));return card;
+  }));
+  $('periods').replaceChildren(...[['today',1],['week',7],['month',30]].map(([key,days])=>{
+    const segment=ce('div','card');segment.append(ce('span','',t(key)),ce('strong','',num(rows.filter(row=>dayKey(row.time)>=dayKey(demoDate.valueOf()-(days-1)*MS_DAY)&&dayKey(row.time)<=dayKey(demoDate)).length)));return segment;
+  }));
+}
+function renderLine(rows){
+  const host=$('line');host.replaceChildren();
+  if(!rows.length){blank(host);return;}
+  const interval=$('group-by').value;
+  const groups=new Map();
+  const sorted=[...rows].sort((a,b)=>a.time.localeCompare(b.time));
+  for(const row of sorted){
+    const day=dayKey(row.time);
+    const noon=Date.parse(day+'T12:00:00Z');
+    const point=interval==='month'?day.slice(0,7)+'-01':interval==='week'?dayKey(noon-((new Date(noon).getUTCDay()+6)%7)*MS_DAY):day;
+    groups.set(point,(groups.get(point)||0)+1);
+  }
+  const values=[...groups];
+  const max=Math.max(...groups.values());
+  const width=580,height=195,x0=38,x1=558,y0=153,range=128;
+  const axis=svg('svg',{direction:'ltr',viewBox:'0 0 '+width+' '+height,class:'linechart',role:'img','aria-label':t('trend')});
+  const positions=values.map(([,count],index)=>[values.length===1?(x0+x1)/2:x0+(x1-x0)*index/(values.length-1),y0-count*range/max]);
+  for(let i=0;i<=4;i++){
+    const yy=y0-i*range/4;
+    axis.append(svg('line',{x1:x0,x2:x1,y1:yy,y2:yy,stroke:'#dce7f3','stroke-dasharray':'4 3'}));
+    const label=svg('text',{x:32,y:yy+3,'text-anchor':'end'});label.textContent=num(Math.round(max*i/4));axis.append(label);
+  }
+  const points=positions.map(p=>p.join(',')).join(' ');
+  if(values.length>1)axis.append(svg('polygon',{points:positions[0][0]+','+y0+' '+points+' '+positions.at(-1)[0]+','+y0,fill:'#e2effb'}));
+  axis.append(svg('polyline',{points,fill:'none',stroke:'#3973a8','stroke-width':3,'stroke-linejoin':'round'}));
+  values.forEach(([day,count],index)=>{
+    const [x,y]=positions[index];
+    const marker=svg('circle',{cx:x,cy:y,r:values.length>10?2.3:4,fill:'#3973a8'}),title=svg('title',{});
+    title.textContent=shortDate(day+'T12:00:00Z')+' · '+num(count);marker.append(title);axis.append(marker);
+    if(index===0||index===values.length-1||index%Math.ceil(values.length/5)===0&&index<values.length-2){
+      const label=svg('text',{x,y:176,'text-anchor':'middle'});label.textContent=shortDate(day+'T12:00:00Z');axis.append(label);
+    }
+  });
+  host.append(axis);
+}
+function renderDonut(rows){
+  const host=$('donut');
+  if(!rows.length){blank(host);return;}
+  const counts=states.map(state=>rows.filter(r=>r.state===state).length);
+  let offset=0;
+  const segments=counts.map((value,index)=>{const end=offset+value/rows.length*100;const segment=colors[index]+' '+offset+'% '+end+'%';offset=end;return segment;});
+  const grid=ce('div','donut-layout'), donut=ce('div','donut'), list=ce('ul','legend');
+  donut.style.background='conic-gradient('+segments.join(',')+')';donut.setAttribute('aria-hidden','true');donut.append(ce('span','',num(rows.length)));
+  counts.forEach((value,index)=>{const item=ce('li'), mark=pill(states[index]);item.append(mark,ce('strong','',num(value)+' · '+pct(value/rows.length)));list.append(item);});
+  grid.append(donut,list);host.replaceChildren(grid);
+}
+function bar(label,value,ratio,tone=''){
+  const line=ce('div','bar-row'),names=ce('div'),track=ce('div','rail'),portion=ce('span',tone);
+  names.append(ce('strong','',label),ce('span','small',value));portion.style.width=(ratio*100)+'%';track.setAttribute('aria-hidden','true');track.append(portion);line.append(names,track);return line;
+}
+function renderComparisons(rows){
+  if(!rows.length){blank($('issues'));blank($('centers'));return;}
+  const counts=issues.map(key=>[key,rows.filter(row=>row.issue===key).length]).sort((a,b)=>b[1]-a[1]);
+  const maximum=Math.max(1,counts[0][1]);
+  $('issues').replaceChildren(...counts.map(([key,count])=>bar(t(key),num(count),count/maximum)));
+  $('centers').replaceChildren(...centers.map(center=>{
+    const records=rows.filter(row=>row.center===center), pass=records.filter(row=>row.state==='pass').length;
+    const ratio=records.length?pass/records.length:0;
+    return bar(t(center),records.length?num(pass)+' / '+num(records.length)+' · '+pct(ratio):'—',ratio,'pass');
+  }));
+}
+const columns=['ref','plate','type','time','center','state','approval','action'];
+function exportValues(row){return [row.id,row.plate,t(row.type),dateTime(row.time),t(row.center),t(row.state),t(row.approved?'approved':'pending')];}
+function renderTable(rows){
+  const canView=role!=='viewer';
+  const query=keyNormalize($('search').value);
+  paginated=canView?rows.filter(row=>[row.id,row.plate].some(value=>keyNormalize(value).includes(query))):[];
+  const order=$('sort').value;
+  paginated.sort((a,b)=>order==='plate'?a.plate.localeCompare(b.plate):order==='old'?a.time.localeCompare(b.time):b.time.localeCompare(a.time));
+  const limit=10,last=Math.max(0,Math.ceil(paginated.length/limit)-1);
+  page=Math.min(page,last);
+  $('head').replaceChildren();
+  const head=$('head').insertRow();
+  columns.forEach(key=>{const th=ce('th',key==='action'?'no-print':'',t(key));th.scope='col';head.append(th);});
+  const body=$('rows');body.replaceChildren();
+  for(const item of paginated.slice(page*limit,page*limit+limit)){
+    const row=body.insertRow();
+    exportValues(item).slice(0,5).forEach((value,index)=>{const cell=row.insertCell();cell.dir=index<2?'ltr':'auto';cell.textContent=value;});
+    row.insertCell().append(pill(item.state));row.insertCell().append(pill(item.approved?'approved':'pending'));
+    const cell=row.insertCell();cell.className='no-print';
+    const button=ce('button','',t('open_report'));button.type='button';
+    button.onclick=()=>{
+      if(role==='viewer')return;
+      session('wc-dashboard-open',{...item,centerLabel:[copy[item.center][0],copy[item.center][1]],typeLabel:[copy[item.type][0],copy[item.type][1]],lang,role});
+      location.href='/wintercheck-report.html?id='+encodeURIComponent(item.id);
+    };cell.append(button);
+  }
+  $('table-empty').hidden=Boolean(paginated.length);
+  $('table-empty').textContent=t(canView?'empty':'restricted');
+  $('table-wrap').hidden=$('paging').hidden=!paginated.length;
+  $('prev').disabled=page===0;$('next').disabled=page===last;
+  $('page-count').textContent=t('page')+' '+num(page+1)+' / '+num(last+1);
+  $('excel').disabled=role!=='supervisor'||!paginated.length;$('pdf').disabled=role!=='supervisor';
+}
+function alertRows(rows){
+  const priority={blur:0,confidence:0,missing:1,manual:1,pending:2};
+  return rows.filter(row=>row.reason).map(row=>({...row,level:['high','medium','low'][priority[row.reason]],rank:priority[row.reason]}))
+    .sort((a,b)=>a.rank-b.rank||b.time.localeCompare(a.time));
+}
+function renderAlerts(rows){
+  const alerts=alertRows(rows),open=alerts.filter(row=>!processed[row.id]).length;
+  $('queue-banner').hidden=view!=='overview'||!open;
+  $('see-alerts').hidden=role==='viewer';
+  $('queue-copy').textContent=num(open)+' '+t('open_count');
+  const list=$('alert-list'),filter=$('alert-filter').value;
+  const shown=alerts.filter(row=>filter==='all'||Boolean(processed[row.id])===(filter==='resolved'));
+  if(view!=='alerts')return;
+  if(!shown.length){blank(list);return;}
+  list.replaceChildren(...shown.map(row=>{
+    const card=ce('article','alert-row');card.dataset.level=row.level;
+    const info=ce('div'),heading=ce('strong','',t(row.reason));
+    info.append(heading,ce('p','small',row.id+' · '+t(row.center)+' · '+dateTime(row.time)));
+    const actions=ce('div','action-row');actions.append(pill(row.level==='high'?'fail':row.level==='medium'?'review':'pending',t(row.level)));
+    const done=Boolean(processed[row.id]), change=ce('button','',t(done?'reopen':'resolve'));
+    change.type='button';change.onclick=()=>{if(role==='viewer')return;processed[row.id]=!done;addEvent('processed',row.id);persist();render();$('alert-filter').focus();};
+    actions.append(change);card.append(info,actions);return card;
+  }));
+}
+function options(id,choices){
+  const select=$(id),selected=select.value;
+  select.replaceChildren(...['',...choices].map(key=>{const option=ce('option','',t(key||'all'));option.value=key;return option;}));
+  select.value=selected;
+}
+function renderPreferences(){
+  const table=$('permissions');table.replaceChildren();
+  for(const name of ['supervisor','reviewer','viewer']){const row=table.insertRow();row.insertCell().textContent=t(name);row.insertCell().textContent=t(name+'_scope');}
+  $('role').value=role;$('role-tag').textContent=t(role);
+  $('simulate').disabled=$('simulate-error').disabled=busy||role!=='supervisor';
+  $('analytics-pdf').disabled=$('analytics-excel').disabled=role!=='supervisor';
+  $('audit-panel').hidden=role!=='supervisor';
+  if ($('audit-panel').hidden) { $('activity').replaceChildren(); return; }
+  const archive=read(approvalStorage,[]);
+  const edits=Array.isArray(archive)?archive.filter(report=>report?.dashboard).flatMap(report=>
+    (report.events||[]).filter(event=>event.type!=='auto').map(event=>({time:event.time,id:report.id,
+      type:event.type==='approved_event'?'approved':'report_changed'}))):[];
+  const log=[...activity,...edits].sort((a,b)=>b.time.localeCompare(a.time)).slice(0,40);
+  $('activity').replaceChildren(...(log.length?log.map(event=>ce('li','small',t(event.type)+' · '+event.id+' · '+dateTime(event.time))):[ce('li','small',t('no_activity'))]));
+}
+function render(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  for(const element of document.querySelectorAll('[data-text],[data-icon]')){
+    if(element.dataset.text)element.textContent=t(element.dataset.text);
+    if(element.dataset.icon&&!element.querySelector('svg'))element.prepend(icon(element.dataset.icon));
+  }
+  $('layout').hidden=!signedIn;$('locked').hidden=signedIn;
+  if(!signedIn)return;
+  $('language').textContent=lang==='ar'?'English':'العربية';$('language').lang=lang==='ar'?'en':'ar';
+  $('view-title').textContent=t(view==='overview'?'dashboard':view);$('view-copy').textContent=t(view+'_desc');
+  $('last-update').replaceChildren(ce('span','',t('updated')),ce('strong','',dateTime(lastUpdate)));
+  for(const button of document.querySelectorAll('[data-view]')){
+    if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    button.disabled=role==='viewer'&&['history','reports','alerts'].includes(button.dataset.view);
+  }
+  for(const section of Object.values(sections).flat())$(section).hidden=!sections[view].includes(section)||(section==='records'&&role==='viewer');
+  $('from-field').hidden=$('to-field').hidden=$('period').value!=='custom';
+  options('center',centers);options('type',types);options('state',states);
+  $('model-metrics').textContent=t('model_sample');
+  const rows=filteredReports();
+  renderKpis(rows);
+  if(sections[view].includes('trend')){renderLine(rows);renderDonut(rows);}
+  if(sections[view].includes('compare'))renderComparisons(rows);
+  if(sections[view].includes('records') || role==='viewer')renderTable(rows);
+  if(role==='viewer')$('alert-list').replaceChildren();
+  renderAlerts(view==='alerts'||view==='overview'?rows:[]);
+  renderPreferences();renderNotice();
+}
+for(const node of document.querySelectorAll('[data-view]'))node.onclick=()=>setView(node.dataset.view);
+$('see-alerts').onclick=()=>setView('alerts');
+for(const id of ['period','from','to','center','type','state','group-by','sort','alert-filter'])$(id).onchange=()=>{page=0;render();};
+$('search').oninput=()=>{page=0;renderTable(filteredReports());};
+$('reset').onclick=()=>{for(const id of ['center','type','state','search'])$(id).value='';$('period').value='30';render();};
+$('prev').onclick=()=>{page--;renderTable(filteredReports());};
+$('next').onclick=()=>{page++;renderTable(filteredReports());};
+$('language').onclick=()=>{lang=lang==='ar'?'en':'ar';persist();render();};
+$('role').onchange=()=>{role=$('role').value;session('wc-dash-role',role);render();};
+$('logout').onclick=()=>{signedIn=false;session('wc-dash-signed',false);render();$('login').focus();};
+$('login').onclick=()=>{signedIn=true;session('wc-dash-signed',true);setView('overview');};
+async function simulate(success){
+  if(role!=='supervisor'||busy)return;
+  busy=true;notify('loading');renderPreferences();
+  await new Promise(resolve=>setTimeout(resolve,550));busy=false;
+  if(!signedIn||role!=='supervisor'){notify(null);renderPreferences();return;}
+  if(!success){notify('refresh_error',true);renderPreferences();return;}
+  const n=1+Math.max(...allReports().map(row=>row.n));
+  const time=new Date(demoDate.valueOf()+(extra.length+1)*60000).toISOString();
+  extra.push({id:'WC-MON-'+n,n,plate:'DEMO-'+n,center:'amman',type:'car',state:'review',issue:'brake',approved:false,reason:'blur',time});
+  lastUpdate=time;addEvent('added','WC-MON-'+n);
+  if(persist())notify('added');render();
+}
+$('simulate').onclick=()=>simulate(true);
+$('simulate-error').onclick=()=>simulate(false);
+$('pdf').onclick=$('analytics-pdf').onclick=()=>{if(role==='supervisor')window.print();};
+window.addEventListener('pageshow',()=>render());
+window.addEventListener('storage',event=>{if(event.key===approvalStorage)render();});
+
+const enc=new TextEncoder();
+const xml=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function workbook(rows){
+ const s='http://schemas.openxmlformats.org/spreadsheetml/2006/main', r='http://schemas.openxmlformats.org/officeDocument/2006/relationships', p='http://schemas.openxmlformats.org/package/2006/relationships';
+ const cells=rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+(i+1)+'"'+(typeof v==='number'?'><v>'+v+'</v>':' t="inlineStr"><is><t>'+xml(v)+'</t></is>')+'</c>').join('')+'</row>').join('');
+ const files={
+ '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+ '_rels/.rels':'<Relationships xmlns="'+p+'"><Relationship Id="rId1" Type="'+r+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':'<workbook xmlns="'+s+'" xmlns:r="'+r+'"><sheets><sheet name="WinterCheck" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+p+'"><Relationship Id="rId1" Type="'+r+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+s+'"><sheetViews><sheetView workbookViewId="0" rightToLeft="'+(lang==='ar'?1:0)+'"/></sheetViews><sheetData>'+cells+'</sheetData></worksheet>'
+ };
+ const body=[],central=[];let offset=0,size=0;
+ function bytes(length){const out=new Uint8Array(length),view=new DataView(out.buffer);return [out,(i,v)=>view.setUint16(i,v,true),(i,v)=>view.setUint32(i,v,true)];}
+ for(const [path,source] of Object.entries(files)){
+  const name=enc.encode(path),data=enc.encode(source);let crc=0xffffffff;
+  for(const byte of data){crc^=byte;for(let b=0;b<8;b++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+  crc=(crc^0xffffffff)>>>0;
+  const [entry,h,l]=bytes(30);l(0,0x04034b50);h(4,20);h(12,33);l(14,crc);l(18,data.length);l(22,data.length);h(26,name.length);
+  body.push(entry,name,data);
+  const [link,a,z]=bytes(46);z(0,0x02014b50);a(4,20);a(6,20);a(14,33);z(16,crc);z(20,data.length);z(24,data.length);a(28,name.length);z(42,offset);
+  central.push(link,name);offset+=entry.length+name.length+data.length;size+=link.length+name.length;
+ }
+ const [end,h,l]=bytes(22);l(0,0x06054b50);h(8,central.length/2);h(10,central.length/2);l(12,size);l(16,offset);
+ return new Blob([...body,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function exportExcel(records,includeDetails){
+ if(role!=='supervisor'||!records.length)return;
+ const pass=records.filter(r=>r.state==='pass').length;
+ const summary=[[t('dashboard'),t('fiction')],[t('total'),records.length],[t('pass'),pass],[t('fail'),records.filter(r=>r.state==='fail').length],[t('review'),records.filter(r=>r.state==='review').length],[t('rate'),pct(pass/records.length)],[t('pending'),records.filter(r=>!r.approved).length]];
+ const url=URL.createObjectURL(workbook(includeDetails?[...summary,[],columns.slice(0,-1).map(t),...records.map(exportValues)]:[...summary,[],[t('center'),t('total'),t('pass')],...centers.map(center=>[t(center),records.filter(r=>r.center===center).length,records.filter(r=>r.center===center&&r.state==='pass').length])]));
+ const link=ce('a');link.href=url;link.download='WinterCheck-Inspection-Demo.xlsx';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);addEvent('exported',String(records.length));persist();
+}
+$('excel').onclick=()=>exportExcel(paginated,true);
+$('analytics-excel').onclick=()=>exportExcel(filteredReports(),false);
+const desired=new URLSearchParams(location.search).get('view');
+if(Object.hasOwn(sections,desired)&&!(role==='viewer'&&['history','reports','alerts'].includes(desired)))view=desired;
+render();
+</script>
+</body></html>

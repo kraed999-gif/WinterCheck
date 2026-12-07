@@ -1,0 +1,83 @@
+{
+  "features": "deep",
+  "gamma": 0.7,
+  "ridge": 0.25,
+  "threshold": 0.1,
+  "auxiliary_class_counts_defective_good": [
+    240,
+    240
+  ],
+  "auxiliary_license": "CC BY 4.0",
+  "source": "https://data.mendeley.com/datasets/32b5vfj6tc/1",
+  "five_fold_validation": {
+    "images": 285,
+    "accuracy": 0.8421052631578947,
+    "balanced_accuracy": 0.8293153326904532,
+    "recall_per_class": [
+      0.7843137254901961,
+      0.8743169398907104
+    ],
+    "accuracy_wilson_95": [
+      0.7952581260472549,
+      0.8798527143292003
+    ],
+    "confusion_matrix": [
+      [
+        80,
+        22
+      ],
+      [
+        23,
+        160
+      ]
+    ]
+  },
+  "test": {
+    "images": 71,
+    "accuracy": 0.7887323943661971,
+    "balanced_accuracy": 0.7730434782608695,
+    "recall_per_class": [
+      0.72,
+      0.8260869565217391
+    ],
+    "accuracy_wilson_95": [
+      0.6802502178379449,
+      0.8675744858230072
+    ],
+    "confusion_matrix": [
+      [
+        18,
+        7
+      ],
+      [
+        8,
+        38
+      ]
+    ]
+  },
+  "test_without_near_training_images": {
+    "images": 63,
+    "accuracy": 0.7619047619047619,
+    "balanced_accuracy": 0.7433481152993349,
+    "recall_per_class": [
+      0.6818181818181818,
+      0.8048780487804879
+    ],
+    "accuracy_wilson_95": [
+      0.6436433989030349,
+      0.8500621632170919
+    ],
+    "confusion_matrix": [
+      [
+        15,
+        7
+      ],
+      [
+        8,
+        33
+      ]
+    ]
+  },
+  "goal_met": false,
+  "scope": "Tread archive classifications. TyreNet general defects used only for auxiliary features, no tread depth reference."
+}

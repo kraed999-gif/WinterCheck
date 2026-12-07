@@ -1,0 +1,20 @@
+{
+  "checkpoint": "training/weights/best.pt",
+  "image_size": 320,
+  "threshold": 0.25,
+  "validation": {
+    "positive_images": 60,
+    "localized_at_iou_50": 56,
+    "negative_images": 0,
+    "false_alarms": 0
+  },
+  "test": {
+    "positive_images": 30,
+    "localized_at_iou_50": 27,
+    "negative_images": 0,
+    "false_alarms": 0
+  },
+  "negative_images_available": false,
+  "scope": "Jordanian plate location only",
+  "sample_source": "images/val/license_plate_jordan_real_00031.jpg"
+}

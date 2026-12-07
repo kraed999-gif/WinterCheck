@@ -1,0 +1,30 @@
+{
+  "checkpoint": "model/scientific_v2/extinguisher/training/weights/best.pt",
+  "image_size": 448,
+  "threshold": 0.15,
+  "validation": {
+    "positive_images": 146,
+    "localized_at_iou_50": 120,
+    "negative_images": 50,
+    "false_alarms": 3
+  },
+  "test": {
+    "positive_images": 90,
+    "localized_at_iou_50": 74,
+    "negative_images": 60,
+    "false_alarms": 3,
+    "localized_fraction": 0.8222222222222222,
+    "localized_wilson_95_image_level": [
+      0.7305610795529623,
+      0.887502628416695
+    ],
+    "false_alarm_fraction": 0.05,
+    "false_alarm_wilson_95_image_level": [
+      0.017149502164396146,
+      0.13700516476348193
+    ]
+  },
+  "scope": "One image-level top box, IoU >= 0.50. Frame correlations not reflected in intervals.",
+  "target_point_estimate_met": true,
+  "target_with_negative_check": true
+}

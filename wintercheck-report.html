@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinterCheck · Smart Vehicle Inspection Report</title>
+<style>
+@font-face{font-family:Noto Arabic;src:url('assets/NotoSansArabic.ttf') format('truetype');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--navy:#112744;--blue:#215cb4;--ink:#192d49;--muted:#50637b;--border:#d6e1ef;--surface:#f1f5fa;--sky:#e9f2ff;--green:#166044;--green-bg:#e5f5ed;--red:#9a3037;--red-bg:#fbecef;--orange:#884704;--orange-bg:#fff1de}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface);color:var(--ink);font:14px/1.65 "Noto Arabic",system-ui,sans-serif}
+html[lang=en] body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,p,dl,dd{margin:0}
+button,input,select,textarea{font:inherit}
+button,a.action{min-height:40px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink);font-weight:720;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;text-decoration:none}
+button:not(:disabled):hover,a.action:hover{border-color:#7697c1;background:#f3f7fe}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:not(:disabled):hover{background:#194a93}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #4089df;outline-offset:3px}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(15px,3.7vw,52px)}
+.top{background:var(--navy);color:#fff}
+.top .wrap{min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:11px;font:800 20px/1.2 system-ui;letter-spacing:.025em}
+.brand .symbol{background:#d3e6ff;color:#1a4e8e;width:37px;height:37px;border-radius:9px;display:grid;place-items:center}
+.icon{width:17px;height:17px;flex:none;vertical-align:middle}
+.symbol .icon{width:23px;height:23px}
+.top-actions,.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.top-actions button,.top-actions a.action{background:transparent;border-color:#557092;color:#f5faff}
+.top-actions button:hover,.top-actions a.action:hover{background:#273f60;border-color:#92b3df}
+main.wrap{padding-block:24px 37px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:16px}
+.kicker{font-weight:750;color:#244e86;font-size:12px;display:flex;align-items:center;gap:7px}
+h1{font-size:clamp(25px,4.5vw,43px);line-height:1.35;margin-block:4px 3px;font-weight:850}
+h2{font-size:17px;font-weight:820;line-height:1.45}
+h3{font-size:14px}
+.muted{color:var(--muted);font-size:12px}
+.card{background:white;border:1px solid var(--border);border-radius:13px;padding:16px;min-width:0;box-shadow:0 4px 15px #11274409}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.hero{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;background:#fff8ee;border:1px solid #efcf9f;border-inline-start:5px solid #bb711b;border-radius:11px;padding:14px 18px;margin-bottom:14px}
+.hero[data-state=pass]{background:var(--green-bg);border-color:#79b99f}
+.hero[data-state=fail]{background:var(--red-bg);border-color:#c78085}
+.hero h2{display:flex;align-items:center;gap:8px;font-size:21px}
+.hero p{margin-top:4px}
+.hero .actions{align-self:center}
+.grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(244px,1fr);gap:14px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 16px}
+.facts dd{text-align:start}.facts div{border-top:1px solid var(--border);padding-top:7px;overflow-wrap:anywhere}
+dt{font-size:11px;color:var(--muted);font-weight:750}
+dd{font-weight:740}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:5px;padding:3px 7px;background:var(--sky);color:#244e86;font-size:11px;font-weight:800;white-space:nowrap}
+.badge[data-state=pass]{background:var(--green-bg);color:var(--green)}
+.badge[data-state=fail]{background:var(--red-bg);color:var(--red)}
+.badge[data-state=review]{background:var(--orange-bg);color:var(--orange)}
+.badge .icon{width:14px;height:14px}
+.table-zone{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;border-bottom:1px solid var(--border);padding:9px 7px;vertical-align:middle}
+th{background:#f1f6fd;color:#3b5272;font-size:11px}
+td{font-size:12px}
+td:last-child{white-space:nowrap}
+td button{min-height:35px;padding:3px 8px;font-size:11px}
+.cell-title{display:block;font-weight:800}
+.audit{padding:0;margin:0;list-style:none}
+.audit li{position:relative;border-inline-start:1px solid var(--border);padding:0 12px 13px;margin-inline:4px}
+.audit li:last-child{padding-bottom:0}
+.audit li::before{content:"";position:absolute;inset-inline-start:-4px;top:8px;width:7px;height:7px;background:var(--blue);border-radius:50%}
+.audit strong{display:block;font-size:12px}
+.summary-box{background:#f1f6fd;padding:9px;border-radius:8px;margin-top:9px}
+.summary-box ul{margin:0;padding-inline-start:18px;font-size:12px}
+.notice{padding:8px 11px;margin-bottom:11px;border-radius:8px;background:var(--sky);color:#244e86}
+.notice[data-error=true]{background:var(--red-bg);color:var(--red)}
+aside .actions{margin-top:12px}
+dialog{width:min(590px,calc(100% - 24px));max-height:85vh;border:1px solid var(--border);border-radius:13px;padding:19px;color:var(--ink)}
+dialog::backdrop{background:#0c203aba}
+dialog form{display:grid;gap:9px}
+dialog label{display:grid;gap:4px;font-weight:700}
+dialog input,dialog select,dialog textarea{padding:7px;border:1px solid #aabbd0;border-radius:7px;width:100%;min-height:44px}
+dialog textarea{min-height:80px}
+#archive-list{display:grid;gap:6px}
+#archive-list button{justify-content:space-between;text-align:start}
+.footer{font-size:11px;color:var(--muted);margin-top:13px}
+.print-only{display:none}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.top-actions button,.top-actions a.action{min-height:42px}}
+@media(max-width:540px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:11px}.table-zone{overflow:visible}table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{padding:5px 0;border-bottom:1px solid var(--border)}td{border:0;padding:3px 1px;white-space:normal!important}td:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:7px}td:not(:first-child)::before{content:attr(data-title);font-size:11px;color:var(--muted)}}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff;color:#101a28;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,dialog{display:none!important}.print-only{display:block}
+  .top .wrap{min-height:auto}.wrap,main.wrap{max-width:none;padding:0}.top{background:white;color:var(--navy);padding-bottom:8px;border-bottom:1px solid}
+  main.wrap{padding-top:10px}.grid{display:block}.card{box-shadow:none;margin-bottom:8px;padding:8px}
+  h1{font-size:23pt}.hero{padding:8px;margin-bottom:8px}.page-heading{margin-bottom:8px}.stack{display:block}
+  table{display:table}thead{display:table-header-group;position:static;width:auto;height:auto;overflow:visible;clip-path:none}tbody{display:table-row-group}tr{display:table-row;break-inside:avoid}td,td:not(:first-child){display:table-cell;padding:5px 3px;border-bottom:1px solid var(--border)}td:not(:first-child)::before{content:none}
+  .grid > aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .card-head{margin-bottom:5px}.facts{gap:4px 8px}.facts div{padding-top:4px}
+  .hero p{margin-top:0}.audit li{padding-bottom:6px}.footer{margin-top:4px}
+  h2,h3{break-after:avoid}.audit li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-4 7-11V5l-7-3-7 3v6c0 7 7 11 7 11Z M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 15h12v6H6z M6 12h.1"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 2h9v13H3z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2 21h20z M12 10v4 M12 17v.2"/></symbol>
+ <symbol id="i-fail" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <div class="brand" dir="ltr"><span class="symbol"><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-shield"/></svg></span>WinterCheck</div>
+  <nav class="top-actions no-print" id="top-actions" aria-label="WinterCheck">
+    <a class="action" href="/wintercheck-dashboard.html?view=reports" data-text="monitor"></a>
+    <a class="action" id="station-link" href="/" data-text="station"></a>
+    <button type="button" id="open-archive" data-text="archive"></button>
+    <button type="button" id="change-language" lang="en">English</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="page-heading"><div><div class="kicker" data-text="demo"></div><h1 data-text="title"></h1><p class="muted" data-text="subtitle"></p></div>
+  <div class="actions no-print"><button type="button" id="simulate" data-text="simulate"></button><button type="button" id="print" data-text="print"></button></div></div>
+  <p class="notice no-print" id="notice" role="status" hidden></p>
+  <section class="hero" id="decision" aria-labelledby="decision-title">
+    <div><p class="muted" data-text="final"></p><h2 id="decision-title"></h2><p id="decision-note"></p></div>
+    <div class="actions no-print"><button type="button" class="primary" id="approve" data-text="approve"></button></div>
+  </section>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="vehicle-title">
+        <div class="card-head"><h2 id="vehicle-title" data-text="vehicle"></h2><bdi id="report-id" class="badge"></bdi></div>
+        <dl class="facts" id="facts"></dl>
+      </section>
+      <section class="card" aria-labelledby="findings-title">
+        <div class="card-head"><div><h2 id="findings-title" data-text="findings"></h2><p class="muted" data-text="findings_tip"></p></div><span class="badge" id="item-count"></span></div>
+        <div class="table-zone"><table><thead><tr><th scope="col" data-text="item"></th><th scope="col" data-text="observation"></th><th scope="col" data-text="status"></th><th scope="col" data-text="confidence"></th><th scope="col" class="no-print" data-text="action"></th></tr></thead><tbody id="findings"></tbody></table></div>
+      </section>
+    </div>
+    <aside class="stack">
+      <section class="card"><div class="card-head"><h2 data-text="review"></h2><span id="review-count" class="badge"></span></div><p class="muted" id="review-hint"></p><div class="summary-box"><ul id="review-queue"></ul></div></section>
+      <section class="card"><div class="card-head"><h2 data-text="audit"></h2></div><ol id="audit" class="audit"></ol></section>
+      <section class="card no-print"><div class="card-head"><h2 data-text="access"></h2><span class="badge" id="role"></span></div><p class="muted" data-text="access_note"></p><div class="actions"><button type="button" id="switch-role"></button></div></section>
+    </aside>
+  </div>
+  <p class="footer" data-text="footer"></p>
+</main>
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <form id="review-form">
+    <div class="card-head"><h2 id="review-title"></h2><button type="button" data-close="review-dialog" data-text="close"></button></div>
+    <p class="muted" id="review-original"></p>
+    <label><span data-text="review_result"></span><select id="review-result" required><option value="pass" data-text="pass"></option><option value="fail" data-text="fail"></option><option value="review" data-text="needs"></option></select></label>
+    <label><span data-text="review_reason"></span><textarea id="review-reason" required maxlength="280"></textarea></label>
+    <div class="actions"><button type="submit" class="primary" data-text="save_review"></button></div>
+  </form>
+</dialog>
+<dialog id="archive-dialog" aria-labelledby="archive-title">
+  <div class="card-head"><h2 id="archive-title" data-text="archive"></h2><button type="button" data-close="archive-dialog" data-text="close"></button></div>
+  <label><span data-text="search"></span><input type="search" id="archive-search" dir="auto"></label>
+  <p class="muted" id="archive-empty" hidden data-text="empty"></p>
+  <div id="archive-list"></div>
+</dialog>
+<script>
+const strings = {
+ monitor:['لوحة المتابعة','Monitoring dashboard'], station:['محطة الفحص','Inspection station'], archive:['أرشيف التقارير','Report archive'],
+ demo:['نموذج عرض · بيانات افتراضية','Interactive demo · Fictional data'],
+ title:['تقرير الفحص الذكي للمركبة','Smart Vehicle Inspection Report'],
+ subtitle:['WinterCheck · فحص الجاهزية لفصل الشتاء بمساعدة الرؤية الحاسوبية','WinterCheck · Computer vision–assisted winter readiness'],
+ simulate:['محاكاة تحليل جديد','Simulate new inspection'], print:['طباعة / حفظ PDF','Print / Save PDF'],
+ final:['الحالة النهائية للمركبة','Final vehicle status'], approve:['اعتماد التقرير','Approve report'],
+ vehicle:['بيانات المركبة والفحص','Vehicle and inspection details'], findings:['نتائج بنود الفحص','Inspection findings'],
+ findings_tip:['الكشف الآلي يدعم المراجعة. نسب الثقة تخص كل كشف تجريبي.','Automated findings assist review. Confidence values refer to individual simulated detections.'],
+ item:['بند الفحص','Inspection item'], observation:['الملاحظة','Finding'], status:['الحالة','Status'],
+ confidence:['ثقة الكشف','Detection confidence'], action:['الإجراء','Action'], review:['المراجعة البشرية','Human review'],
+ audit:['سجل الإجراءات','Activity log'], access:['صلاحيات الوصول','Access controls'],
+ access_note:['الأدوار والحفظ محاكاة على هذا الجهاز. بيانات العرض افتراضية.','Roles and storage are simulated on this device. All data is fictional.'],
+ footer:['نموذج مشروع تخرّج. النتائج الافتراضية للعرض فقط ولا تُستخدم لاتخاذ قرار ميداني.','Graduation project prototype. Fictional results are for demonstration only.'],
+ close:['إغلاق','Close'], review_result:['حالة البند بعد المراجعة','Reviewed item status'],
+ review_reason:['سبب القرار أو ملاحظة المفتّش','Decision reason or inspector note'], save_review:['حفظ المراجعة','Save review'],
+ search:['بحث برقم التقرير أو اللوحة','Search by report ID or plate'], empty:['لا توجد تقارير مطابقة.','No matching reports.'],
+ pass:['مجتاز','Pass'], fail:['غير مجتاز','Fail'], needs:['يحتاج مراجعة','Needs review'],
+ draft:['بانتظار الاعتماد','Awaiting approval'], approved:['معتمد في المحاكاة','Approved in demo'],
+ missing:['أكمل مراجعة البنود المعلّقة قبل الاعتماد.','Resolve items marked for review before approval.'],
+ waiting:['راجِع النتائج ثم اعتمد التقرير لإظهار القرار النهائي.','Review the findings and approve the report to finalize the outcome.'],
+ done:['تم توثيق الاعتماد في سجل الإجراءات.','Approval is recorded in the activity log.'],
+ reviewer:['موظف مراجعة','Reviewer'], viewer:['عرض فقط','Read-only viewer'],
+ as_viewer:['التبديل إلى العرض فقط','Switch to read-only'], as_reviewer:['التبديل إلى المراجع','Switch to reviewer'],
+ view_only:['المراجعة والاعتماد متاحان لدور المراجع في المحاكاة.','Review and approval are available to the simulated reviewer.'],
+ no_pending:['اكتملت مراجعة البنود المعلّقة.','No items are awaiting review.'],
+ reviewed:['مراجعة البند','Review item'], modify:['تعديل المراجعة','Edit review'],
+ auto:['أُنشئ التقرير من نتائج التحليل المحاكية','Report generated from simulated analysis'],
+ first_review:['تمت مراجعة بند فحص','Inspection item reviewed'], approved_event:['تم اعتماد التقرير','Report approved'],
+ simulated_yolo:['محاكاة كشف YOLO','Simulated YOLO detection'], visual_model:['محاكاة تحليل صورة','Simulated image analysis'],
+ vehicle_plate:['رقم اللوحة','Plate number'], vehicle_type:['نوع المركبة ولونها','Vehicle type and color'],
+ site:['موقع الفحص','Inspection site'], date:['وقت الفحص','Inspection time'],
+ responsible:['المراجع الافتراضي','Demo reviewer'], ref:['رقم جلسة الفحص','Inspection session'],
+ control_note:['اقرأ الملاحظة أولًا. عند تعذّر التحقق، اطلب صورة أوضح قبل اعتماد النتيجة.','Read the finding first. Request a clearer image when the evidence is inconclusive.'],
+ blank_reason:['أدخل سبب القرار قبل حفظ المراجعة.','Enter a reason before saving.'],
+ invalid_storage:['تعذّر الحفظ المحلي. تبقى التعديلات متاحة خلال الجلسة الحالية.','Local storage is unavailable. Changes remain available in this session.'],
+ simulated_busy:['جاري إنشاء التقرير من التحليل المحاكى…','Generating report from simulated analysis…'],
+ generated:['تم إنشاء التقرير وفهرسته في الأرشيف.','The report was generated and added to the archive.'],
+ missing_angle:['صورة الصندوق غير مرفقة. يلزم تصوير المثلث العاكس.','The trunk image is missing. Capture the warning triangle.'],
+ analysis_error:['تعذّر تحليل صورة المثلث. أعد الالتقاط أو تحقّق يدويًا.','The warning triangle image could not be analyzed. Retake it or verify manually.'],
+ linked_observation:['حالة افتراضية من لوحة المتابعة.','Simulated finding from the monitoring dashboard.'],
+ linked_review:['تحتاج الصورة أو بيانات هذا البند إلى تحقق المراجع.','This item’s image or data requires reviewer verification.'],
+ language:['اللغة','Language']
+};
+const catalog = {
+ plate:{name:['لوحة المركبة','License plate'], finding:['رُصد موضع اللوحة. رقم العرض مُدخل مسبقًا.','Plate location detected. The demo plate number is prefilled.'], score:.98,status:'pass',yolo:true},
+ extinguisher:{name:['طفاية الحريق','Fire extinguisher'], finding:['رُصدت طفاية في صورة الصندوق.','Extinguisher detected in the trunk image.'],score:.94,status:'pass',yolo:true},
+ triangle:{name:['المثلث العاكس','Warning triangle'], finding:['رُصد المثلث العاكس في صورة الصندوق.','Warning triangle detected in the trunk image.'],score:.92,status:'pass',yolo:true},
+ tire:{name:['نقشة الإطار','Tire tread'], finding:['تشير لقطة العرض إلى تآكل النقشة. يتطلب التحقق قياس العمق مباشرة.','The demo image indicates tread wear. A direct depth measurement is required.'],score:null,status:'fail'},
+ brake:{name:['أضواء الفرامل','Brake lights'], finding:['صورة الخلف غير واضحة. يلزم إعادة التصوير مع تشغيل الفرامل.','Rear image is unclear. Retake it with the brakes applied.'],score:null,status:'review'}
+};
+const $ = id => document.getElementById(id);
+const storage = 'wintercheck-report-demo-v1';
+let lang = 'ar';
+let role = 'reviewer';
+let simulating = false;
+let activeItem;
+let archive = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(storage) || '[]');
+  if (Array.isArray(saved)) archive = saved.filter(record => record?.id && record.rows && Array.isArray(record.events));
+} catch {}
+function makeReport(index, date) {
+  const number = String(index).padStart(4,'0');
+  const rows = Object.fromEntries(Object.entries(catalog).map(([key,item]) => [key,{state:item.status,note:''}]));
+  if (index !== 42) rows.triangle = {state:'review',note:'',issue:index % 2 ? 'analysis_error' : 'missing_angle'};
+  return {id:'WC-DEMO-' + number,plate:'DEMO-' + number,time:date,approved:false, rows,
+    events:[{type:'auto',time:date}],index};
+}
+if (!archive.length) archive = [makeReport(42,'2026-12-04T07:42:00Z')];
+let linked;
+try {
+  const reference = new URLSearchParams(location.search).get('id');
+  const item = JSON.parse(sessionStorage.getItem('wc-dashboard-open') || 'null');
+  if (item?.id === reference && /^WC-MON-\d+$/.test(reference)) linked = item;
+} catch {}
+if (linked && !archive.some(row => row.id === linked.id)) {
+  const initial = makeReport(linked.n,linked.time);
+  Object.assign(initial,{id:linked.id,plate:linked.plate,approved:linked.approved,dashboard:true,
+    centerLabel:linked.centerLabel,typeLabel:linked.typeLabel});
+  for (const key of Object.keys(initial.rows)) initial.rows[key].state = 'pass';
+  if (linked.state !== 'pass') {
+    const key = linked.issue === 'plate_issue' ? 'plate' : linked.issue || 'brake';
+    initial.rows[key].state = linked.state;
+  }
+  if (initial.approved) initial.events.push({type:'approved_event',time:initial.time});
+  archive.unshift(initial);
+}
+let report = linked ? archive.find(row=>row.id === linked.id) : archive[0];
+if (linked) lang = linked.lang === 'en' ? 'en' : 'ar';
+
+function observationFor(key) {
+  if (report.dashboard) return t(report.rows[key].state === 'review' ? 'linked_review' : 'linked_observation');
+  return report.rows[key].issue ? t(report.rows[key].issue) : phrase(catalog[key].finding);
+}
+const phrase = pair => pair[lang === 'ar' ? 0 : 1];
+const t = key => phrase(strings[key]);
+const statusText = status => t(status === 'review' ? 'needs' : status);
+const locale = () => lang === 'ar' ? 'ar-JO' : 'en-GB';
+const dateText = date => new Intl.DateTimeFormat(locale(),
+  {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Amman'}).format(new Date(date));
+const numberText = number => new Intl.NumberFormat(locale()).format(number);
+const scoreText = score => score === null ? '—' :
+  new Intl.NumberFormat(locale(),{style:'percent',maximumFractionDigits:0}).format(score);
+const iconFor = {pass:'check',fail:'fail',review:'alert'};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','icon'); svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','1.8');
+  svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
+  const use = document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#i-' + name);
+  svg.append(use);
+  return svg;
+}
+function message(key, error=false) {
+  $('notice').hidden = !key;
+  $('notice').dataset.error = String(error);
+  $('notice').textContent = key ? t(key) : '';
+}
+function save() {
+  try { localStorage.setItem(storage,JSON.stringify(archive)); return true; }
+  catch { message('invalid_storage',true); return false; }
+}
+function renderFacts() {
+  $('report-id').textContent = report.id;
+  const pairs = [
+    ['vehicle_plate',report.plate], ['vehicle_type',phrase(report.typeLabel || ['مركبة ركوب · فضي','Passenger car · Silver'])],
+    ['site',phrase(report.centerLabel || ['عمّان · محطة العرض','Amman · Demo station'])], ['date',dateText(report.time)],
+    ['responsible',phrase(['مراجع العرض · WC-07','Demo reviewer · WC-07'])], ['ref','SESSION-' + report.index]
+  ];
+  const content = pairs.map(([name,value]) => {
+    const group = document.createElement('div');
+    const label = document.createElement('dt'); label.textContent = t(name);
+    const data = document.createElement('dd'); data.dir = 'auto'; data.textContent = value;
+    group.append(label,data); return group;
+  });
+  $('facts').replaceChildren(...content);
+}
+function renderFindings() {
+  const rows = $('findings'); rows.replaceChildren();
+  for (const [key,item] of Object.entries(catalog)) {
+    const outcome = report.rows[key];
+    const row = rows.insertRow();
+    const label = row.insertCell();
+    const title = document.createElement('strong');
+    title.className = 'cell-title'; title.textContent = phrase(item.name);
+    const method = document.createElement('span');
+    method.className = 'muted'; method.textContent = t(item.yolo ? 'simulated_yolo' : 'visual_model');
+    label.append(title,method);
+    const cell = row.insertCell(); cell.dataset.title = t('observation'); cell.textContent = observationFor(key);
+    if (outcome.note) {
+      const note = document.createElement('p');
+      note.className = 'muted'; note.dir = 'auto'; note.textContent = outcome.note; cell.append(note);
+    }
+    const result = row.insertCell(); result.dataset.title = t('status');
+    const badge = document.createElement('span'); badge.className = 'badge'; badge.dataset.state = outcome.state;
+    badge.append(icon(iconFor[outcome.state]),statusText(outcome.state)); result.append(badge);
+    const confidence = row.insertCell(); confidence.dataset.title = t('confidence'); confidence.textContent = scoreText(outcome.issue || report.dashboard ? null : item.score);
+    const actions = row.insertCell(); actions.className = 'no-print'; actions.dataset.title = t('action');
+    const button = document.createElement('button'); button.type = 'button';
+    button.textContent = t(outcome.note ? 'modify' : 'reviewed');
+    button.disabled = role !== 'reviewer' || report.approved;
+    button.setAttribute('aria-label', button.textContent + ' · ' + title.textContent);
+    button.onclick = () => openReview(key);
+    actions.append(button);
+  }
+}
+function renderDecision() {
+  const pending = Object.keys(catalog).filter(key => report.rows[key].state === 'review');
+  const state = report.approved ? (Object.values(report.rows).some(row => row.state === 'fail') ? 'fail' : 'pass') : 'review';
+  $('decision').dataset.state = state;
+  $('decision-title').replaceChildren(icon(iconFor[state]), report.approved ? statusText(state) : t(pending.length ? 'needs' : 'draft'));
+  $('decision-note').textContent = t(report.approved ? 'done' : pending.length ? 'missing' : 'waiting');
+  $('approve').disabled = report.approved || Boolean(pending.length) || role !== 'reviewer';
+  $('approve').textContent = t(report.approved ? 'approved' : 'approve');
+  $('review-count').dataset.state = pending.length ? 'review' : 'pass';
+  $('review-count').textContent = numberText(pending.length);
+  $('review-hint').textContent = t(pending.length ? 'control_note' : 'no_pending');
+  $('review-queue').parentElement.hidden = !pending.length;
+  $('review-queue').replaceChildren(...pending.map(key=>{
+    const li = document.createElement('li'); li.textContent = phrase(catalog[key].name); return li;
+  }));
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+  $('change-language').textContent = lang === 'ar' ? 'English' : 'العربية';
+  $('change-language').lang = lang === 'ar' ? 'en' : 'ar';
+  $('change-language').setAttribute('aria-label',t('language') + ' · ' + $('change-language').textContent);
+  $('open-archive').prepend(icon('folder')); $('print').prepend(icon('print'));
+  $('item-count').textContent = numberText(Object.keys(catalog).length);
+  $('role').replaceChildren(icon('lock'),t(role));
+  $('switch-role').textContent = t(role === 'reviewer' ? 'as_viewer' : 'as_reviewer');
+  $('simulate').disabled = role !== 'reviewer' || simulating;
+  renderFacts(); renderFindings(); renderDecision();
+  $('audit').replaceChildren(...[...report.events].reverse().map(event => {
+    const li = document.createElement('li');
+    const heading = document.createElement('strong');
+    heading.textContent = t(event.type) + (event.key ? ' · ' + phrase(catalog[event.key].name) : '');
+    const meta = document.createElement('span'); meta.className = 'muted';
+    meta.textContent = dateText(event.time) + (event.type === 'auto' ? ' · WinterCheck' : ' · WC-07');
+    li.append(heading,meta);
+    if (event.note) {
+      const context = document.createElement('p'); context.dir = 'auto'; context.className = 'muted';
+      context.textContent = statusText(event.before) + ' → ' + statusText(event.after) + ' · ' + event.note;
+      li.append(context);
+    }
+    return li;
+  }));
+  if ($('archive-dialog').open) renderArchive();
+}
+function openReview(key) {
+  if (role !== 'reviewer' || report.approved) return;
+  activeItem = key;
+  $('review-title').textContent = t('reviewed') + ' · ' + phrase(catalog[key].name);
+  $('review-original').textContent = observationFor(key);
+  $('review-result').value = report.rows[key].state;
+  $('review-reason').value = report.rows[key].note;
+  $('review-dialog').showModal();
+}
+$('review-reason').addEventListener('input', () => $('review-reason').setCustomValidity(''));
+$('review-form').onsubmit = event => {
+  event.preventDefault();
+  if (!activeItem || role !== 'reviewer' || report.approved) return;
+  const note = $('review-reason').value.trim();
+  if (!note) { $('review-reason').setCustomValidity(t('blank_reason')); $('review-reason').reportValidity(); return; }
+  const state = $('review-result').value;
+  const previous = report.rows[activeItem];
+  report.rows[activeItem] = {...previous,state,note};
+  report.events.push({type:'first_review',time:new Date().toISOString(),key:activeItem,before:previous.state,after:state,note});
+  $('review-dialog').close(); message(); save(); render();
+  const index = Object.keys(catalog).indexOf(activeItem);
+  $('findings').rows[index].querySelector('button').focus();
+};
+$('approve').onclick = () => {
+  if (role !== 'reviewer' || report.approved || Object.values(report.rows).some(row=>row.state==='review')) return;
+  report.approved = true;
+  report.events.push({type:'approved_event',time:new Date().toISOString()});
+  message(); save(); render();
+};
+function normalized(value) {
+  return value.toUpperCase().replace(/[٠-٩۰-۹]/g,digit =>
+    String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6F0))).replace(/[\s\p{Pd}]/gu,'');
+}
+function renderArchive() {
+  const query = normalized($('archive-search').value);
+  const records = archive.filter(record => [record.id, record.plate].some(value=>normalized(value).includes(query)));
+  $('archive-empty').hidden = Boolean(records.length);
+  $('archive-list').replaceChildren(...records.map(record=>{
+    const button = document.createElement('button'); button.type='button';
+    const id = document.createElement('bdi'); id.textContent = record.id + ' · ' + record.plate;
+    const state = document.createElement('span'); state.className = 'badge'; state.textContent = t(record.approved ? 'approved' : 'draft');
+    button.append(id,state);
+    button.onclick = () => { report=record; $('archive-dialog').close(); message(); render(); };
+    return button;
+  }));
+}
+$('open-archive').onclick = () => { $('archive-search').value=''; renderArchive(); $('archive-dialog').showModal(); $('archive-search').focus(); };
+$('archive-search').addEventListener('input',renderArchive);
+for (const button of document.querySelectorAll('[data-close]')) button.onclick=()=>$(button.dataset.close).close();
+$('change-language').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; message(); render(); };
+$('switch-role').onclick = () => { role = role === 'reviewer' ? 'viewer' : 'reviewer'; message(role === 'viewer' ? 'view_only' : ''); render(); };
+$('print').onclick = () => window.print();
+$('simulate').onclick = async () => {
+  if (role !== 'reviewer' || simulating) return;
+  simulating = true; render(); message('simulated_busy');
+  await new Promise(resolve=>setTimeout(resolve,650));
+  simulating = false;
+  if (role !== 'reviewer') { render(); return; }
+  const index = Math.max(...archive.map(record=>record.index)) + 1;
+  report = makeReport(index,new Date().toISOString()); archive.unshift(report);
+  if (save()) message('generated');
+  render();
+};
+if (location.protocol === 'file:') $('station-link').hidden = true;
+render();
+
+</script>
+</body>
+</html>
